@@ -749,6 +749,32 @@
       }
     }
 
+    const COUNT_ROLL_MS = 250;
+
+    // Kilometer-counter effect, sideways: old value leaves to the left, new one enters from the right
+    function rollCount(countEl, value) {
+      const wrap = countEl.parentElement;
+      wrap.querySelectorAll('[data-count-ghost]').forEach(g => g.remove());
+
+      const ghost = countEl.cloneNode(true);
+      ghost.removeAttribute('id');
+      ghost.setAttribute('data-count-ghost', '');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.classList.add('absolute', 'top-0', 'right-0');
+      wrap.appendChild(ghost);
+      countEl.textContent = value;
+
+      const timing = { duration: COUNT_ROLL_MS, easing: 'ease-out' };
+      ghost.animate([
+        { transform: 'translateX(0)', opacity: 1 },
+        { transform: 'translateX(-100%)', opacity: 0 }
+      ], { ...timing, fill: 'forwards' }).onfinish = () => ghost.remove();
+      countEl.animate([
+        { transform: 'translateX(100%)', opacity: 0 },
+        { transform: 'translateX(0)', opacity: 1 }
+      ], timing);
+    }
+
     function increment(id, target) {
       const current = userCounts[id] || 0;
       if (current < target) {
@@ -762,13 +788,16 @@
 
         if (settings.viewMode === 'card') {
           const countEl = document.getElementById('tasbihCount');
-          if (countEl) {
-            countEl.textContent = next;
-            countEl.classList.add('scale-125');
-            setTimeout(() => countEl.classList.remove('scale-125'), 100);
-          }
+          if (countEl) rollCount(countEl, next);
           updateOverallProgress();
-          if (next >= target) advanceCardAfterComplete();
+          if (next >= target) {
+            // Let the last number finish rolling before the card leaves
+            const track = document.getElementById('cardTrack');
+            if (track) track.style.pointerEvents = 'none';
+            setTimeout(() => {
+              if (!track || track.isConnected) advanceCardAfterComplete();
+            }, COUNT_ROLL_MS);
+          }
           return;
         }
 
@@ -864,6 +893,8 @@
         const items = dzikirData[currentTab];
         const idx = cardIndexByTab[currentTab] || 0;
         if (x > 0 && idx <= 0) x *= 0.28;
+        // An unfinished card stays put on a left swipe; only its counter moves
+        if (x < 0 && itemId) x = 0;
         if (x < 0 && idx >= items.length) x *= 0.28;
         setCardTrackPos('center', false, x);
       });
@@ -1017,7 +1048,9 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${item.note}</p>
             </div>
             <div class="flex flex-col items-end shrink-0">
-              <span ${countId} class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-none transition-transform duration-100">${count}</span>
+              <div class="relative overflow-hidden">
+                <span ${countId} class="block text-right text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-none">${count}</span>
+              </div>
               <span class="text-[10px] tracking-wider uppercase text-slate-400 font-semibold mt-1">/ ${target}</span>
             </div>
           </div>
