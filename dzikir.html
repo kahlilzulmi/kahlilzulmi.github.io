@@ -22,23 +22,13 @@
       white-space: pre-line;
     }
 
-    @keyframes sparkle-fade {
-      0% {
-        transform: translate(-50%, -50%) scale(0) rotate(0deg);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(calc(-50% + var(--spark-x)), calc(-50% + var(--spark-y))) scale(1.4) rotate(180deg);
-        opacity: 0;
-      }
-    }
-
-    .sparkle {
+    .ripple-canvas {
       position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
       pointer-events: none;
-      line-height: 1;
-      filter: drop-shadow(0 0 5px currentColor);
-      animation: sparkle-fade 0.7s cubic-bezier(0.25, 1, 0.5, 1) forwards;
     }
 
     @keyframes card-slide-out-left {
@@ -430,8 +420,6 @@
 
     let cardIndexByTab = JSON.parse(localStorage.getItem('dzikir_card_index') || '{}');
     let cardEnterAnimation = null;
-    const sparkleIcons = ['✦', '✧', '★'];
-    const sparkleColors = ['#a7f3d0', '#6ee7b7', '#fde68a', '#fcd34d'];
 
     const synth = window.speechSynthesis;
 
@@ -582,26 +570,107 @@
       return items.length;
     }
 
-    function createSparkle(card, x, y) {
-      const sparkle = document.createElement('span');
-      sparkle.className = 'sparkle text-sm select-none';
-      sparkle.textContent = sparkleIcons[Math.floor(Math.random() * sparkleIcons.length)];
-      sparkle.style.color = sparkleColors[Math.floor(Math.random() * sparkleColors.length)];
-      sparkle.style.left = x + 'px';
-      sparkle.style.top = y + 'px';
-      const angle = Math.random() * Math.PI * 2;
-      const velocity = 30 + Math.random() * 50;
-      sparkle.style.setProperty('--spark-x', Math.cos(angle) * velocity + 'px');
-      sparkle.style.setProperty('--spark-y', Math.sin(angle) * velocity + 'px');
-      card.appendChild(sparkle);
-      setTimeout(() => sparkle.remove(), 700);
+    // Sci-fi ripple: a hairline ring with a soft trail, revealing a dot grid as it passes
+    const RIPPLE = { duration: 1500, intensity: 0.3, line: 0.5, trail: 160, grid: 0.5, cell: 14 };
+
+    function createRippleLayer(card) {
+      const w = card.clientWidth;
+      const h = card.clientHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const makeCanvas = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        return { canvas, ctx };
+      };
+      const main = makeCanvas();
+      const dots = makeCanvas();
+      const masked = makeCanvas();
+      const rgb = document.documentElement.classList.contains('dark') ? '110,231,183' : '5,150,105';
+
+      dots.ctx.fillStyle = `rgb(${rgb})`;
+      for (let x = RIPPLE.cell / 2; x < w; x += RIPPLE.cell) {
+        for (let y = RIPPLE.cell / 2; y < h; y += RIPPLE.cell) dots.ctx.fillRect(x - 1, y - 1, 2, 2);
+      }
+
+      main.canvas.className = 'ripple-canvas';
+      main.canvas.setAttribute('aria-hidden', 'true');
+      card.appendChild(main.canvas);
+      return { w, h, rgb, main, dots, masked, waves: [] };
     }
 
-    function spawnSparkles(card, clickEvent) {
+    function drawRippleWave(layer, wave, progress) {
+      const { w, h, rgb, dots, masked } = layer;
+      const ctx = layer.main.ctx;
+      const r = wave.radius * (1 - Math.pow(1 - progress, 2));
+      const alpha = RIPPLE.intensity * Math.pow(1 - progress, 0.8);
+      if (r <= 1) return;
+
+      const band = RIPPLE.trail * 1.5;
+      const m = masked.ctx;
+      m.clearRect(0, 0, w, h);
+      m.globalCompositeOperation = 'source-over';
+      m.drawImage(dots.canvas, 0, 0, w, h);
+      m.globalCompositeOperation = 'destination-in';
+      const reveal = m.createRadialGradient(wave.x, wave.y, Math.max(0, r - band), wave.x, wave.y, r);
+      reveal.addColorStop(0, 'rgba(0,0,0,0)');
+      reveal.addColorStop(0.95, `rgba(0,0,0,${Math.min(1, alpha * RIPPLE.grid * 1.6)})`);
+      reveal.addColorStop(1, 'rgba(0,0,0,0)');
+      m.fillStyle = reveal;
+      m.fillRect(0, 0, w, h);
+      ctx.drawImage(masked.canvas, 0, 0, w, h);
+
+      const inner = Math.max(0, r - RIPPLE.trail);
+      const trail = ctx.createRadialGradient(wave.x, wave.y, inner, wave.x, wave.y, r);
+      trail.addColorStop(0, `rgba(${rgb},0)`);
+      trail.addColorStop(1, `rgba(${rgb},${alpha * 0.3})`);
+      ctx.fillStyle = trail;
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
+      ctx.arc(wave.x, wave.y, inner, 0, Math.PI * 2, true);
+      ctx.fill();
+
+      ctx.strokeStyle = `rgba(${rgb},${alpha})`;
+      ctx.lineWidth = RIPPLE.line;
+      ctx.beginPath();
+      ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Spreads from the touch point across the whole card; quick taps share one canvas
+    function spawnRipple(card, clickEvent) {
       const rect = card.getBoundingClientRect();
       const x = clickEvent.clientX - rect.left;
       const y = clickEvent.clientY - rect.top;
-      for (let i = 0; i < 8; i++) createSparkle(card, x, y);
+
+      let layer = card.rippleLayer;
+      const running = !!layer;
+      if (!running) layer = card.rippleLayer = createRippleLayer(card);
+
+      layer.waves.push({
+        x,
+        y,
+        start: performance.now(),
+        // Large enough for the ring to reach the farthest corner
+        radius: Math.hypot(Math.max(x, layer.w - x), Math.max(y, layer.h - y)) * 1.1
+      });
+      if (running) return;
+
+      const frame = () => {
+        const now = performance.now();
+        layer.main.ctx.clearRect(0, 0, layer.w, layer.h);
+        layer.waves = layer.waves.filter(wave => now - wave.start < RIPPLE.duration);
+        if (!layer.waves.length || !card.isConnected) {
+          layer.main.canvas.remove();
+          card.rippleLayer = null;
+          return;
+        }
+        layer.waves.forEach(wave => drawRippleWave(layer, wave, (now - wave.start) / RIPPLE.duration));
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
     }
 
     const CARD_PEEK_SCALE = 0.86;
@@ -811,7 +880,7 @@
       const current = userCounts[id] || 0;
       if (current >= target) return;
       const card = document.getElementById('tasbihCard');
-      if (card) spawnSparkles(card, event);
+      if (card) spawnRipple(card, event);
       increment(id, target);
     }
 
