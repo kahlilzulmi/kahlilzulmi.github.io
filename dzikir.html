@@ -22,13 +22,16 @@
       white-space: pre-line;
     }
 
-    .ripple-canvas {
+    .ripple {
       position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
       z-index: 20;
       pointer-events: none;
+    }
+
+    .dark .ripple {
+      background: rgba(110, 231, 183, 0.14);
     }
 
   </style>
@@ -480,109 +483,27 @@
       return items.length;
     }
 
-    // Sci-fi ripple: a hairline ring with a soft trail, revealing a dot grid as it passes
-    const RIPPLE = { duration: 1500, intensity: 0.3, line: 0.5, trail: 160, grid: 0.5, cell: 14 };
-
-    function createRippleLayer(card) {
-      const w = card.clientWidth;
-      const h = card.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const makeCanvas = () => {
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        const ctx = canvas.getContext('2d');
-        ctx.scale(dpr, dpr);
-        return { canvas, ctx };
-      };
-      const main = makeCanvas();
-      const dots = makeCanvas();
-      const masked = makeCanvas();
-      const rgb = document.documentElement.classList.contains('dark') ? '110,231,183' : '5,150,105';
-
-      dots.ctx.fillStyle = `rgb(${rgb})`;
-      for (let x = RIPPLE.cell / 2; x < w; x += RIPPLE.cell) {
-        for (let y = RIPPLE.cell / 2; y < h; y += RIPPLE.cell) dots.ctx.fillRect(x - 1, y - 1, 2, 2);
-      }
-
-      main.canvas.className = 'ripple-canvas';
-      main.canvas.style.width = w + 'px';
-      main.canvas.style.height = h + 'px';
-      main.canvas.setAttribute('aria-hidden', 'true');
-      card.appendChild(main.canvas);
-      return { w, h, rgb, main, dots, masked, waves: [] };
-    }
-
-    function drawRippleWave(layer, wave, progress) {
-      const { w, h, rgb, dots, masked } = layer;
-      const ctx = layer.main.ctx;
-      const r = wave.radius * (1 - Math.pow(1 - progress, 2));
-      const alpha = RIPPLE.intensity * Math.pow(1 - progress, 0.8);
-      if (r <= 1) return;
-
-      const band = RIPPLE.trail * 1.5;
-      const m = masked.ctx;
-      m.clearRect(0, 0, w, h);
-      m.globalCompositeOperation = 'source-over';
-      m.drawImage(dots.canvas, 0, 0, w, h);
-      m.globalCompositeOperation = 'destination-in';
-      const reveal = m.createRadialGradient(wave.x, wave.y, Math.max(0, r - band), wave.x, wave.y, r);
-      reveal.addColorStop(0, 'rgba(0,0,0,0)');
-      reveal.addColorStop(0.95, `rgba(0,0,0,${Math.min(1, alpha * RIPPLE.grid * 1.6)})`);
-      reveal.addColorStop(1, 'rgba(0,0,0,0)');
-      m.fillStyle = reveal;
-      m.fillRect(0, 0, w, h);
-      ctx.drawImage(masked.canvas, 0, 0, w, h);
-
-      const inner = Math.max(0, r - RIPPLE.trail);
-      const trail = ctx.createRadialGradient(wave.x, wave.y, inner, wave.x, wave.y, r);
-      trail.addColorStop(0, `rgba(${rgb},0)`);
-      trail.addColorStop(1, `rgba(${rgb},${alpha * 0.3})`);
-      ctx.fillStyle = trail;
-      ctx.beginPath();
-      ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
-      ctx.arc(wave.x, wave.y, inner, 0, Math.PI * 2, true);
-      ctx.fill();
-
-      ctx.strokeStyle = `rgba(${rgb},${alpha})`;
-      ctx.lineWidth = RIPPLE.line;
-      ctx.beginPath();
-      ctx.arc(wave.x, wave.y, r, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Spreads from the touch point across the whole card; quick taps share one canvas
+    // Android-style ripple: only transform and opacity animate, so it stays smooth on phones
     function spawnRipple(card, clickEvent) {
       const rect = card.getBoundingClientRect();
       const x = clickEvent.clientX - rect.left;
       const y = clickEvent.clientY - rect.top;
+      // Large enough to reach the farthest corner
+      const radius = Math.hypot(Math.max(x, rect.width - x), Math.max(y, rect.height - y));
 
-      let layer = card.rippleLayer;
-      const running = !!layer;
-      if (!running) layer = card.rippleLayer = createRippleLayer(card);
+      const ripple = document.createElement('span');
+      ripple.className = 'ripple';
+      ripple.setAttribute('aria-hidden', 'true');
+      ripple.style.width = ripple.style.height = radius * 2 + 'px';
+      ripple.style.left = x - radius + 'px';
+      ripple.style.top = y - radius + 'px';
+      card.appendChild(ripple);
 
-      layer.waves.push({
-        x,
-        y,
-        start: performance.now(),
-        // Large enough for the ring to reach the farthest corner
-        radius: Math.hypot(Math.max(x, layer.w - x), Math.max(y, layer.h - y)) * 1.1
-      });
-      if (running) return;
-
-      const frame = () => {
-        const now = performance.now();
-        layer.main.ctx.clearRect(0, 0, layer.w, layer.h);
-        layer.waves = layer.waves.filter(wave => now - wave.start < RIPPLE.duration);
-        if (!layer.waves.length || !card.isConnected) {
-          layer.main.canvas.remove();
-          card.rippleLayer = null;
-          return;
-        }
-        layer.waves.forEach(wave => drawRippleWave(layer, wave, (now - wave.start) / RIPPLE.duration));
-        requestAnimationFrame(frame);
-      };
-      requestAnimationFrame(frame);
+      ripple.animate([
+        { transform: 'scale(0)', opacity: 1 },
+        { opacity: 1, offset: 0.5 },
+        { transform: 'scale(1)', opacity: 0 }
+      ], { duration: 450, easing: 'ease-out', fill: 'forwards' }).onfinish = () => ripple.remove();
     }
 
     // Card transition: the text blurs out in place, the card resizes, the new text sharpens
