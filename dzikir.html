@@ -31,95 +31,6 @@
       pointer-events: none;
     }
 
-    @keyframes card-slide-out-left {
-      to { transform: translateX(-110%); opacity: 0; }
-    }
-
-    @keyframes card-slide-out-right {
-      to { transform: translateX(110%); opacity: 0; }
-    }
-
-    @keyframes card-slide-in-right {
-      from { transform: translateX(40%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    @keyframes card-slide-in-left {
-      from { transform: translateX(-40%); opacity: 0; }
-      to { transform: translateX(0); opacity: 1; }
-    }
-
-    .card-slide-out {
-      animation: card-slide-out-left 0.35s ease-in forwards;
-    }
-
-    .card-slide-out-right {
-      animation: card-slide-out-right 0.35s ease-in forwards;
-    }
-
-    .card-slide-in {
-      animation: card-slide-in-right 0.35s ease-out;
-    }
-
-    .card-stage {
-      overflow: hidden;
-      position: relative;
-      width: 100%;
-    }
-
-    .card-track {
-      --curr-scale: 1;
-      --curr-opacity: 1;
-      --prev-scale: 0.86;
-      --prev-opacity: 0.42;
-      --next-scale: 0.86;
-      --next-opacity: 0.42;
-      display: flex;
-      width: 300%;
-      will-change: transform;
-      transform: translateX(-33.333%);
-    }
-
-    .card-pane {
-      width: 33.333%;
-      flex-shrink: 0;
-      display: flex;
-      align-items: flex-start;
-    }
-
-    .card-pane-curr > *,
-    .card-pane-peek > * {
-      transform: scale(var(--pane-scale));
-      opacity: var(--pane-opacity);
-    }
-
-    .card-pane-curr > * {
-      --pane-scale: var(--curr-scale);
-      --pane-opacity: var(--curr-opacity);
-      transform-origin: center center;
-    }
-
-    .card-pane-peek-prev > * {
-      --pane-scale: var(--prev-scale);
-      --pane-opacity: var(--prev-opacity);
-      transform-origin: right center;
-    }
-
-    .card-pane-peek-next > * {
-      --pane-scale: var(--next-scale);
-      --pane-opacity: var(--next-opacity);
-      transform-origin: left center;
-    }
-
-    .card-track.is-settling .card-pane > * {
-      transition: transform 0.28s ease-out, opacity 0.28s ease-out;
-    }
-
-    @media (min-width: 768px) {
-      .card-stage {
-        overflow: visible;
-      }
-    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col font-sans overflow-x-hidden">
@@ -419,7 +330,6 @@
     settings.isCompactView = settings.viewMode === 'compact';
 
     let cardIndexByTab = JSON.parse(localStorage.getItem('dzikir_card_index') || '{}');
-    let cardEnterAnimation = null;
 
     const synth = window.speechSynthesis;
 
@@ -596,6 +506,8 @@
       }
 
       main.canvas.className = 'ripple-canvas';
+      main.canvas.style.width = w + 'px';
+      main.canvas.style.height = h + 'px';
       main.canvas.setAttribute('aria-hidden', 'true');
       card.appendChild(main.canvas);
       return { w, h, rgb, main, dots, masked, waves: [] };
@@ -673,67 +585,44 @@
       requestAnimationFrame(frame);
     }
 
-    const CARD_PEEK_SCALE = 0.86;
-    const CARD_PEEK_OPACITY = 0.42;
+    // Card transition: the text blurs out in place, the card resizes, the new text sharpens
+    const MORPH = { out: 160, size: 300, in: 160, overlap: 0.5, blur: 2, fade: 0, zoom: 0.98, text: 0.98 };
 
-    function lerp(a, b, t) {
-      return a + (b - a) * t;
-    }
-
-    function applyCardPaneMorph(track, t) {
-      const towardNext = Math.max(0, Math.min(1, t));
-      const towardPrev = Math.max(0, Math.min(1, -t));
-      const leaving = Math.max(towardNext, towardPrev);
-      track.style.setProperty('--curr-scale', String(lerp(1, CARD_PEEK_SCALE, leaving)));
-      track.style.setProperty('--curr-opacity', String(lerp(1, CARD_PEEK_OPACITY, leaving)));
-      track.style.setProperty('--prev-scale', String(lerp(CARD_PEEK_SCALE, 1, towardPrev)));
-      track.style.setProperty('--prev-opacity', String(lerp(CARD_PEEK_OPACITY, 1, towardPrev)));
-      track.style.setProperty('--next-scale', String(lerp(CARD_PEEK_SCALE, 1, towardNext)));
-      track.style.setProperty('--next-opacity', String(lerp(CARD_PEEK_OPACITY, 1, towardNext)));
-    }
-
-    function setCardTrackPos(pos, withTransition, dragPx) {
-      const track = document.getElementById('cardTrack');
-      if (!track) return;
-      const stage = document.getElementById('cardStage');
-      const width = (stage && stage.clientWidth) || 1;
-      track.classList.toggle('is-settling', !!withTransition);
-      track.style.transition = withTransition ? 'transform 0.28s ease-out' : 'none';
-      let t = 0;
-      if (typeof dragPx === 'number') {
-        track.dataset.pos = 'drag';
-        track.style.transform = 'translateX(calc(-33.333% + ' + dragPx + 'px))';
-        t = Math.max(-1, Math.min(1, -dragPx / width));
-      } else {
-        track.dataset.pos = pos || 'center';
-        const map = { prev: '0%', center: '-33.333%', next: '-66.666%' };
-        track.style.transform = 'translateX(' + (map[pos] || map.center) + ')';
-        t = pos === 'next' ? 1 : pos === 'prev' ? -1 : 0;
+    async function transitionCard() {
+      const card = document.getElementById('tasbihCard');
+      if (!card) {
+        render();
+        return;
       }
-      applyCardPaneMorph(track, t);
+      const body = card.firstElementChild;
+      const hidden = { opacity: MORPH.fade, filter: `blur(${MORPH.blur}px)`, transform: `scale(${MORPH.text})` };
+      const shown = { opacity: 1, filter: 'blur(0px)', transform: 'scale(1)' };
+      card.dataset.busy = 'true';
+      updateOverallProgress();
+
+      const out = body.animate([shown, hidden], { duration: MORPH.out, easing: 'ease-in', fill: 'forwards' });
+      await out.finished;
+      if (!card.isConnected) return;
+
+      const fromHeight = card.offsetHeight;
+      fillCard(card);
+      const toHeight = card.offsetHeight;
+      const hold = body.animate([hidden, hidden], { duration: 1, fill: 'forwards' });
+      out.cancel();
+      card.animate([{ height: fromHeight + 'px' }, { height: toHeight + 'px' }], { duration: MORPH.size, easing: 'cubic-bezier(.4,0,.2,1)' });
+      card.animate([{ transform: 'scale(1)' }, { transform: `scale(${MORPH.zoom})` }, { transform: 'scale(1)' }], { duration: MORPH.size, easing: 'ease-in-out' });
+
+      await new Promise(resolve => setTimeout(resolve, MORPH.size * (1 - MORPH.overlap)));
+      const enter = body.animate([hidden, shown], { duration: MORPH.in, easing: 'ease-out', fill: 'backwards' });
+      hold.cancel();
+      await enter.finished;
+      delete card.dataset.busy;
     }
 
     function advanceCardAfterComplete() {
-      const track = document.getElementById('cardTrack');
-      const finish = () => {
-        cardIndexByTab[currentTab] = nextIncompleteIndex(cardIndexByTab[currentTab] || 0);
-        saveState();
-        render();
-      };
-      if (track) {
-        track.style.pointerEvents = 'none';
-        setCardTrackPos('next', true);
-        setTimeout(finish, 280);
-        return;
-      }
-      const card = document.getElementById('tasbihCard');
-      if (!card) {
-        finish();
-        return;
-      }
-      card.style.pointerEvents = 'none';
-      card.classList.add('card-slide-out');
-      setTimeout(finish, 350);
+      cardIndexByTab[currentTab] = nextIncompleteIndex(cardIndexByTab[currentTab] || 0);
+      saveState();
+      transitionCard();
     }
 
     // Audio Chime Generator using Web Audio API
@@ -861,10 +750,10 @@
           updateOverallProgress();
           if (next >= target) {
             // Let the last number finish rolling before the card leaves
-            const track = document.getElementById('cardTrack');
-            if (track) track.style.pointerEvents = 'none';
+            const card = document.getElementById('tasbihCard');
+            if (card) card.dataset.busy = 'true';
             setTimeout(() => {
-              if (!track || track.isConnected) advanceCardAfterComplete();
+              if (!card || card.isConnected) advanceCardAfterComplete();
             }, COUNT_ROLL_MS);
           }
           return;
@@ -880,11 +769,14 @@
       const current = userCounts[id] || 0;
       if (current >= target) return;
       const card = document.getElementById('tasbihCard');
+      if (card && card.dataset.busy) return;
       if (card) spawnRipple(card, event);
       increment(id, target);
     }
 
     function goToPreviousCard() {
+      const card = document.getElementById('tasbihCard');
+      if (card && card.dataset.busy) return;
       const items = dzikirData[currentTab];
       let idx = cardIndexByTab[currentTab];
       if (typeof idx !== 'number') idx = 0;
@@ -894,42 +786,22 @@
           userCounts[first.id] = 0;
           saveState();
           render();
-        } else {
-          setCardTrackPos('center', true);
         }
         return;
       }
 
       const prev = Math.min(idx, items.length) - 1;
-      const prevItem = items[prev];
-      userCounts[prevItem.id] = 0;
+      userCounts[items[prev].id] = 0;
       cardIndexByTab[currentTab] = prev;
-
-      const track = document.getElementById('cardTrack');
-      const finish = () => {
-        saveState();
-        render();
-      };
-      if (track) {
-        track.style.pointerEvents = 'none';
-        setCardTrackPos('prev', true);
-        setTimeout(finish, 280);
-        return;
-      }
-      const card = document.getElementById('tasbihCard');
-      if (!card) {
-        finish();
-        return;
-      }
-      card.style.pointerEvents = 'none';
-      card.classList.add('card-slide-out-right');
-      setTimeout(() => {
-        cardEnterAnimation = 'left';
-        finish();
-      }, 350);
+      saveState();
+      transitionCard();
     }
 
-    function bindTasbihGestures(el, itemId, target) {
+    function currentCardItem() {
+      return dzikirData[currentTab][cardIndexByTab[currentTab]];
+    }
+
+    function bindTasbihGestures(el) {
       let startX = 0;
       let startY = 0;
       let tracking = false;
@@ -937,8 +809,13 @@
       let axis = null;
       const threshold = 56;
 
+      const count = (e) => {
+        const item = currentCardItem();
+        if (item) handleTasbihClick(e, item.id, getTarget(item));
+      };
+
       el.addEventListener('pointerdown', (e) => {
-        if (e.target.closest('[data-no-count]')) return;
+        if (el.dataset.busy || e.target.closest('[data-no-count]')) return;
         tracking = true;
         swiped = false;
         axis = null;
@@ -958,14 +835,6 @@
         if (axis !== 'x') return;
         e.preventDefault();
         el.style.touchAction = 'none';
-        let x = dx;
-        const items = dzikirData[currentTab];
-        const idx = cardIndexByTab[currentTab] || 0;
-        if (x > 0 && idx <= 0) x *= 0.28;
-        // An unfinished card stays put on a left swipe; only its counter moves
-        if (x < 0 && itemId) x = 0;
-        if (x < 0 && idx >= items.length) x *= 0.28;
-        setCardTrackPos('center', false, x);
       });
 
       el.addEventListener('pointerup', (e) => {
@@ -976,25 +845,16 @@
         const dy = e.clientY - startY;
         const usedX = axis === 'x';
         axis = null;
-        if (!usedX || Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy)) {
-          setCardTrackPos('center', true);
-          return;
-        }
+        if (!usedX || Math.abs(dx) < threshold || Math.abs(dx) <= Math.abs(dy)) return;
         swiped = true;
-        if (dx < 0) {
-          if (itemId) handleTasbihClick(e, itemId, target);
-          const counted = itemId ? (userCounts[itemId] || 0) : 0;
-          if (!itemId || counted < target) setCardTrackPos('center', true);
-        } else {
-          goToPreviousCard();
-        }
+        if (dx < 0) count(e);
+        else goToPreviousCard();
       });
 
       el.addEventListener('pointercancel', () => {
         tracking = false;
         axis = null;
         el.style.touchAction = '';
-        setCardTrackPos('center', true);
       });
 
       el.addEventListener('click', (e) => {
@@ -1004,8 +864,15 @@
           e.stopPropagation();
           return;
         }
-        if (!itemId) return;
-        handleTasbihClick(e, itemId, target);
+        count(e);
+      });
+
+      el.addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.target !== el) return;
+        e.preventDefault();
+        const rect = el.getBoundingClientRect();
+        count({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, target: el });
       });
     }
 
@@ -1080,15 +947,14 @@
       }
     }
 
-    function tasbihCardClass(interactive) {
-      return `relative overflow-hidden w-full text-left rounded-2xl p-5 sm:p-7 min-h-[20rem] border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 ${interactive ? 'cursor-pointer select-none touch-pan-y' : 'pointer-events-none'}`;
+    function tasbihCardClass() {
+      return 'relative overflow-hidden w-full text-left rounded-2xl p-5 sm:p-7 min-h-[14rem] border shadow-sm bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 cursor-pointer select-none touch-pan-y';
     }
 
-    function dzikirCardBodyHTML(item, idx, total, count, target, withControls) {
+    function dzikirCardBodyHTML(item, idx, total, count, target) {
       const arClass = getFontSizeClass('arabic', settings.arabicFontSize);
       const trClass = getFontSizeClass('translation', settings.translationFontSize);
-      const countId = withControls ? 'id="tasbihCount"' : '';
-      const controls = withControls ? `
+      const controls = `
           <p class="text-[11px] text-slate-400">Ketuk atau geser kiri untuk menghitung · Geser kanan untuk kartu sebelumnya</p>
           <div data-no-count class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
             <button type="button" onclick="event.stopPropagation(); speakArabic(\`${item.arabic}\`)" title="Dengarkan Pelafalan" class="p-1.5 text-slate-400 hover:text-emerald-600 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
@@ -1106,7 +972,7 @@
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               </button>
             </div>
-          </div>` : '';
+          </div>`;
       return `
         <div class="absolute -top-12 -right-12 w-32 h-32 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
         <div class="relative z-10 space-y-4">
@@ -1118,7 +984,7 @@
             </div>
             <div class="flex flex-col items-end shrink-0">
               <div class="relative overflow-hidden">
-                <span ${countId} class="block text-right text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-none">${count}</span>
+                <span id="tasbihCount" class="block text-right text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 font-mono leading-none">${count}</span>
               </div>
               <span class="text-[10px] tracking-wider uppercase text-slate-400 font-semibold mt-1">/ ${target}</span>
             </div>
@@ -1142,15 +1008,22 @@
       `;
     }
 
-    function fillPeekPane(pane, item, idx, total, countOverride) {
-      if (!item) return;
-      const card = document.createElement('div');
-      card.className = tasbihCardClass(false);
-      card.setAttribute('aria-hidden', 'true');
-      const target = getTarget(item);
-      const count = countOverride !== undefined ? countOverride : getCount(item);
-      card.innerHTML = dzikirCardBodyHTML(item, idx, total, count, target, false);
-      pane.appendChild(card);
+    // Puts the current dzikir (or the finished message) into the card; the ripple layer stays
+    function fillCard(card) {
+      const items = dzikirData[currentTab];
+      const idx = cardIndexByTab[currentTab];
+      const body = card.firstElementChild;
+      const item = items[idx];
+      if (item) {
+        body.className = '';
+        body.innerHTML = dzikirCardBodyHTML(item, idx, items.length, getCount(item), getTarget(item));
+        card.setAttribute('role', 'button');
+        card.tabIndex = 0;
+      } else {
+        body.className = 'min-h-[11rem] flex flex-col items-center justify-center text-center space-y-2';
+        body.innerHTML = donePanelInnerHTML();
+        card.removeAttribute('role');
+      }
     }
 
     function renderCardView(container, items) {
@@ -1161,69 +1034,13 @@
       }
       cardIndexByTab[currentTab] = idx;
 
-      const stage = document.createElement('div');
-      stage.id = 'cardStage';
-      stage.className = 'card-stage max-w-6xl mx-auto';
-
-      const track = document.createElement('div');
-      track.id = 'cardTrack';
-      track.className = 'card-track';
-      track.dataset.pos = 'center';
-
-      const prevPane = document.createElement('div');
-      prevPane.className = 'card-pane card-pane-peek card-pane-peek-prev pr-2';
-      const currPane = document.createElement('div');
-      currPane.className = 'card-pane card-pane-curr';
-      const nextPane = document.createElement('div');
-      nextPane.className = 'card-pane card-pane-peek card-pane-peek-next pl-2';
-
-      const prevIdx = idx > 0 ? Math.min(idx, items.length) - 1 : -1;
-      if (prevIdx >= 0) fillPeekPane(prevPane, items[prevIdx], prevIdx, items.length, 0);
-
-      if (idx >= items.length) {
-        const done = document.createElement('div');
-        done.id = 'tasbihCard';
-        done.className = tasbihCardClass(true) + ' flex flex-col items-center justify-center text-center space-y-2';
-        done.innerHTML = donePanelInnerHTML();
-        bindTasbihGestures(done, null, 0);
-        currPane.appendChild(done);
-      } else {
-        const item = items[idx];
-        const count = getCount(item);
-        const target = getTarget(item);
-        const card = document.createElement('div');
-        card.id = 'tasbihCard';
-        card.setAttribute('role', 'button');
-        card.tabIndex = 0;
-        card.className = tasbihCardClass(true);
-        card.innerHTML = dzikirCardBodyHTML(item, idx, items.length, count, target, true);
-        bindTasbihGestures(card, item.id, target);
-        card.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return;
-          if (e.target !== card) return;
-          e.preventDefault();
-          const rect = card.getBoundingClientRect();
-          handleTasbihClick({ clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2, target: card }, item.id, target);
-        });
-        currPane.appendChild(card);
-
-        const nextIdx = nextIncompleteIndex(idx);
-        if (nextIdx < items.length) {
-          fillPeekPane(nextPane, items[nextIdx], nextIdx, items.length);
-        } else {
-          const donePeek = document.createElement('div');
-          donePeek.className = tasbihCardClass(false) + ' flex flex-col items-center justify-center text-center space-y-2';
-          donePeek.setAttribute('aria-hidden', 'true');
-          donePeek.innerHTML = donePanelInnerHTML();
-          nextPane.appendChild(donePeek);
-        }
-      }
-
-      track.appendChild(prevPane);
-      track.appendChild(currPane);
-      track.appendChild(nextPane);
-      stage.appendChild(track);
-      container.appendChild(stage);
+      const card = document.createElement('div');
+      card.id = 'tasbihCard';
+      card.className = tasbihCardClass();
+      card.appendChild(document.createElement('div'));
+      fillCard(card);
+      bindTasbihGestures(card);
+      container.appendChild(card);
     }
 
     function render() {
