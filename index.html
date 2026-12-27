@@ -1,435 +1,607 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kahlil Gibran Al Zulmi | Portfolio</title>
-    
-    <!-- Load Inter Font -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <!-- Load Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        accent: '#007AE1',    // Aksen Default (Windows Blue)
-                        secondary: '#12B0A2', // Warna FKK ITS (Teal)
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom scroll behavior and animations */
-        html { scroll-behavior: smooth; }
-        .fade-in { animation: fadeIn 0.4s ease-in-out forwards; opacity: 0; }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        /* 3D Tilt Card Base Styles */
-        .portfolio-card {
-            transform-style: preserve-3d;
-            will-change: transform;
-            /* Smooth return to 0 when mouse leaves */
-            transition: transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease, opacity 0.3s ease; 
-        }
-        
-        /* Cursor Blinker for Typewriter */
-        .blinker {
-            animation: blink 1s step-end infinite;
-        }
-        @keyframes blink {
-            50% { opacity: 0; }
-        }
-        
-        /* Easter Egg Animation */
-        .car-race {
-            position: fixed;
-            bottom: 5%;
-            left: -100px;
-            font-size: 4rem;
-            z-index: 9999;
-            pointer-events: none;
-            transition: left 2.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kahlil Gibran Al Zulmi · Medical technology researcher and developer</title>
+  <meta name="description" content="Kahlil Gibran Al Zulmi is a medical technology graduate of ITS Surabaya. He researches EEG brain-computer interfaces and eye tracking, and builds health software.">
+  <meta name="author" content="Kahlil Gibran Al Zulmi">
+  <link rel="canonical" href="https://kahlilzulmi.github.io/">
+  <meta name="theme-color" content="#f3f7f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0e1a1f" media="(prefers-color-scheme: dark)">
+
+  <meta property="og:type" content="profile">
+  <meta property="og:title" content="Kahlil Gibran Al Zulmi">
+  <meta property="og:description" content="Medical technology researcher and developer. EEG brain-computer interfaces, eye tracking, and health software.">
+  <meta property="og:url" content="https://kahlilzulmi.github.io/">
+  <meta name="twitter:card" content="summary">
+
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f8c80'/%3E%3Cpath d='M8 34 L18 34 L22 22 L28 44 L33 28 L37 34 L42 34' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='34' r='6' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Kahlil Gibran Al Zulmi",
+    "url": "https://kahlilzulmi.github.io/",
+    "alumniOf": "Institut Teknologi Sepuluh Nopember",
+    "knowsAbout": ["Brain-computer interfaces", "EEG", "Eye tracking", "Medical technology", "Software engineering"],
+    "sameAs": ["https://github.com/kahlilzulmi"]
+  }
+  </script>
+
+  <!-- Set theme and language before paint, so the page does not flash. -->
+  <script>
+    (function () {
+      var d = document.documentElement;
+      try {
+        var t = localStorage.getItem('kz-theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        d.dataset.theme = t;
+        var l = localStorage.getItem('kz-lang');
+        if (l === 'id') d.lang = 'id';
+      } catch (e) { d.dataset.theme = 'light'; }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --paper: #f3f7f7;
+      --surface: #ffffff;
+      --ink: #13232b;
+      --muted: #4d5f66;
+      --line: #d3dfe1;
+      --teal: #0a7066;      /* ITS medical-faculty teal, darkened for text contrast */
+      --teal-soft: #dcefec;
+      --blue: #0067c2;      /* the original site's blue accent, darkened for contrast */
+      --trace: #0a7066;
+      --radius-s: 6px;
+      --radius-m: 12px;
+      --measure: 68ch;
+      --font: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --paper: #0e1a1f;
+      --surface: #14242b;
+      --ink: #e5eef0;
+      --muted: #9fb2b8;
+      --line: #27404a;
+      --teal: #3cc9b9;
+      --teal-soft: #173a3a;
+      --blue: #6cb2ff;
+      --trace: #3cc9b9;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+    @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 1.0625rem;
+      line-height: 1.6;
+      text-rendering: optimizeLegibility;
+    }
+
+    a { color: var(--blue); text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
+
+    .skip {
+      position: absolute; left: 1rem; top: -4rem; z-index: 100;
+      background: var(--ink); color: var(--paper); padding: 0.6rem 1rem; border-radius: var(--radius-s);
+    }
+    .skip:focus { top: 1rem; }
+
+    .wrap { width: min(100% - 2.5rem, 64rem); margin-inline: auto; }
+
+    /* ---------- Top bar ---------- */
+    .bar {
+      position: sticky; top: 0; z-index: 50;
+      background: color-mix(in srgb, var(--paper) 88%, transparent);
+      -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .bar .wrap { display: flex; align-items: center; gap: 1rem; min-height: 3.75rem; }
+    .brand { font-weight: 800; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; margin-right: auto; }
+    .nav { display: flex; gap: 0.25rem; }
+    .nav a {
+      color: var(--muted); text-decoration: none; font-weight: 500;
+      padding: 0.6rem 0.6rem; border-radius: var(--radius-s);
+    }
+    .nav a:hover { color: var(--ink); background: var(--teal-soft); }
+    .controls { display: flex; align-items: center; gap: 0.5rem; }
+    .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--surface); }
+    .seg button, .icon-btn {
+      font: inherit; font-size: 0.875rem; font-weight: 700; color: var(--muted);
+      background: none; border: 0; cursor: pointer;
+      min-width: 2.75rem; min-height: 2.5rem; border-radius: 999px;
+    }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+    .icon-btn { border: 1px solid var(--line); background: var(--surface); display: inline-grid; place-items: center; }
+    .icon-btn svg { width: 1.15rem; height: 1.15rem; }
+    .icon-sun { display: none; }
+    [data-theme="dark"] .icon-sun { display: block; }
+    [data-theme="dark"] .icon-moon { display: none; }
+
+    @media (max-width: 47.99rem) {
+      .nav { display: none; }
+    }
+
+    /* ---------- Hero ---------- */
+    .hero { padding: clamp(3rem, 9vw, 6.5rem) 0 2.5rem; }
+    .hero h1 {
+      font-size: clamp(2.6rem, 7.4vw, 5.25rem);
+      line-height: 1.02;
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      margin: 0;
+      max-width: 14ch;
+    }
+    .hero .role { font-size: clamp(1.15rem, 2.4vw, 1.4rem); color: var(--muted); margin: 1.25rem 0 0; max-width: 44ch; }
+    .trace { display: block; width: 100%; height: auto; margin: 2.25rem 0 0.5rem; overflow: visible; }
+    .trace path { fill: none; stroke: var(--trace); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+    .trace .gaze { fill: var(--trace); }
+    .trace .base { stroke: var(--line); stroke-width: 1; }
+    .trace-note { font-size: 0.875rem; color: var(--muted); margin: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+      .trace .signal { stroke-dasharray: 2600; stroke-dashoffset: 2600; animation: draw 2.6s cubic-bezier(.4,.1,.2,1) 0.2s forwards; }
+      .trace .gaze { opacity: 0; animation: appear 0.4s ease 2.6s forwards; }
+      @keyframes draw { to { stroke-dashoffset: 0; } }
+      @keyframes appear { to { opacity: 1; } }
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.9rem;
+      padding: 0.7rem 1.2rem; border-radius: var(--radius-s);
+      font-weight: 700; text-decoration: none; border: 1.5px solid var(--ink);
+    }
+    .btn-primary { background: var(--ink); color: var(--paper); }
+    .btn-primary:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+    [data-theme="dark"] .btn-primary:hover { color: var(--paper); }
+    .btn-ghost { color: var(--ink); }
+    .btn-ghost:hover { background: var(--surface); }
+
+    /* ---------- Sections ---------- */
+    section { padding: 3.5rem 0; border-top: 1px solid var(--line); }
+    .sec-head { display: grid; gap: 0.5rem; margin-bottom: 2rem; }
+    h2 { font-size: clamp(1.6rem, 3.4vw, 2.1rem); line-height: 1.15; letter-spacing: -0.02em; margin: 0; font-weight: 800; }
+    .lede { color: var(--muted); margin: 0; max-width: var(--measure); }
+    h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 0.4rem; font-weight: 700; }
+    p { margin: 0 0 0.9rem; }
+
+    .now { display: grid; gap: 1.25rem; }
+    @media (min-width: 48rem) { .now { grid-template-columns: repeat(3, 1fr); gap: 2rem; } }
+    .now div { border-left: 3px solid var(--teal); padding-left: 1rem; }
+    .now p { color: var(--muted); margin: 0; }
+
+    /* Research: a dated list, newest first */
+    .papers { list-style: none; margin: 0; padding: 0; }
+    .papers li { display: grid; gap: 0.35rem 2rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); }
+    .papers li:first-child { padding-top: 0; }
+    @media (min-width: 48rem) { .papers li { grid-template-columns: 7.5rem 1fr; } }
+    .papers .when { color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .papers p { color: var(--muted); max-width: var(--measure); }
+    .status {
+      display: inline-block; font-size: 0.8125rem; font-weight: 700;
+      padding: 0.15rem 0.6rem; border-radius: 999px; margin-right: 0.5rem;
+      background: var(--teal-soft); color: var(--teal);
+    }
+    .status.wip { background: transparent; color: var(--muted); border: 1px dashed var(--muted); }
+    .meta { font-size: 0.9375rem; color: var(--muted); }
+
+    /* Projects */
+    .projects { display: grid; gap: 1rem; }
+    @media (min-width: 40rem) { .projects { grid-template-columns: repeat(2, 1fr); } }
+    .project {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-m);
+      padding: 1.5rem; display: flex; flex-direction: column;
+    }
+    .project.lead { border-color: var(--teal); }
+    @media (min-width: 40rem) { .project.lead { grid-column: 1 / -1; } }
+    .project p { color: var(--muted); flex: 1; }
+    .project .role-line { font-size: 0.9375rem; font-weight: 700; color: var(--teal); margin-bottom: 0.6rem; }
+    .tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0 0; padding: 0; list-style: none; }
+    .tags li { font-size: 0.8125rem; padding: 0.2rem 0.6rem; border-radius: var(--radius-s); background: var(--paper); border: 1px solid var(--line); color: var(--muted); }
+    .project a.more { margin-top: 1rem; font-weight: 700; align-self: flex-start; }
+
+    /* Skills: definition list, not cards */
+    .skills { margin: 0; display: grid; gap: 0; }
+    .skills > div { display: grid; gap: 0.3rem 2rem; padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+    .skills > div:first-child { padding-top: 0; }
+    @media (min-width: 48rem) { .skills > div { grid-template-columns: 15rem 1fr; } }
+    .skills dt { font-weight: 700; }
+    .skills dd { margin: 0; color: var(--muted); max-width: var(--measure); }
+    .skills dd .tags { margin-top: 0.6rem; }
+
+    /* Contact */
+    .contact p { max-width: var(--measure); }
+    .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+
+    footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.9375rem; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
+    footer p { margin: 0; }
+
+    .car-race { position: fixed; bottom: 5%; left: -120px; font-size: 4rem; z-index: 999; pointer-events: none; transition: left 2.5s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    @media print {
+      .bar, .actions, .trace, footer .egg { display: none; }
+      section { break-inside: avoid; }
+    }
+  </style>
 </head>
-<body class="dark bg-gray-50 text-gray-900 dark:bg-gray-900 dark:text-gray-100 font-sans antialiased selection:bg-accent selection:text-white min-h-screen flex flex-col transition-colors duration-300 overflow-x-hidden">
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
 
-    <nav class="fixed w-full top-0 z-50 p-4 flex justify-end items-center bg-white/80 dark:bg-gray-900/80 backdrop-blur-md shadow-sm transition-colors duration-300 border-b border-transparent dark:border-gray-800">
-        <div class="flex items-center space-x-4">
-            <a href="dzikir.html" class="px-4 py-1.5 rounded-full text-sm font-semibold bg-accent text-white shadow-md hover:opacity-90 transition-opacity">
-                Dzikir
-            </a>
-            
-            <!-- Theme Toggle -->
-            <button id="theme-toggle" onclick="toggleTheme()" class="p-2 rounded-full bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 transition-colors" aria-label="Toggle Theme">
-                <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4.22 3.22a1 1 0 011.415 0l.708.708a1 1 0 01-1.414 1.414l-.708-.708a1 1 0 010-1.414zM16 10a1 1 0 011 1h1a1 1 0 110-2h-1a1 1 0 01-1 1zm-3.22 4.22a1 1 0 010 1.415l-.708.708a1 1 0 01-1.414-1.414l.708-.708a1 1 0 011.414 0zM10 16a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm-4.22-3.22a1 1 0 01-1.415 0l-.708-.708a1 1 0 011.414-1.414l.708.708a1 1 0 010 1.414zM4 10a1 1 0 01-1-1H2a1 1 0 110 2h1a1 1 0 011-1zm3.22-4.22a1 1 0 010-1.415l.708-.708a1 1 0 011.414 1.414l-.708.708a1 1 0 01-1.414 0zM10 5a5 5 0 100 10 5 5 0 000-10zM8 10a2 2 0 114 0 2 2 0 01-4 0z"></path></svg>
-                <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
-            </button>
-
-            <!-- Language Toggle -->
-            <div class="flex items-center space-x-1 bg-gray-200 dark:bg-gray-800 rounded-full p-1 border border-gray-300 dark:border-gray-700 transition-colors duration-300">
-                <button id="btn-en" onclick="setLanguage('en')" class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 bg-accent text-white shadow-md">EN</button>
-                <button id="btn-id" onclick="setLanguage('id')" class="px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">ID</button>
-            </div>
-            
+  <header class="bar">
+    <div class="wrap">
+      <a class="brand" href="#top">Kahlil Zulmi</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#research" data-i18n="nav_research">Research</a>
+        <a href="#projects" data-i18n="nav_projects">Projects</a>
+        <a href="#skills" data-i18n="nav_skills">Skills</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+      </nav>
+      <div class="controls">
+        <div class="seg" role="group" aria-label="Language / Bahasa">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="id" aria-pressed="false">ID</button>
         </div>
-    </nav>
+        <button type="button" class="icon-btn" id="theme-btn" aria-label="Switch to dark theme">
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M17.3 13.3A8 8 0 016.7 2.7a8 8 0 1010.6 10.6z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm0 13a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zm8-5a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zm9.95-4.95a1 1 0 010 1.41l-.7.71a1 1 0 11-1.42-1.42l.71-.7a1 1 0 011.41 0zM7.17 12.83a1 1 0 010 1.41l-.71.71a1 1 0 11-1.41-1.41l.7-.71a1 1 0 011.42 0zm7.78 2.12a1 1 0 01-1.41 0l-.71-.7a1 1 0 111.42-1.42l.7.71a1 1 0 010 1.41zM7.17 7.17a1 1 0 01-1.42 0l-.7-.71a1 1 0 111.41-1.41l.71.7a1 1 0 010 1.42zM10 6a4 4 0 100 8 4 4 0 000-8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
 
-    <header class="bg-gray-900 dark:bg-black text-white pt-32 pb-20 px-6 text-center shadow-lg transition-colors duration-300 border-b border-gray-800 relative overflow-hidden">
-        <!-- Subtle background decoration -->
-        <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-20 pointer-events-none">
-            <div class="absolute -top-24 -left-24 w-96 h-96 bg-accent rounded-full mix-blend-screen filter blur-3xl opacity-30"></div>
-            <div class="absolute top-1/2 -right-24 w-96 h-96 bg-secondary rounded-full mix-blend-screen filter blur-3xl opacity-30"></div>
+  <main id="main">
+    <div class="wrap hero" id="top">
+      <h1>Kahlil Gibran Al Zulmi</h1>
+      <p class="role" data-i18n="role">Medical technology researcher and developer. I study brain signals and eye movements, and I build software for health care.</p>
+
+      <svg class="trace" viewBox="0 0 860 120" role="img" aria-labelledby="trace-title">
+        <title id="trace-title" data-i18n="trace_title">A brain-signal line that ends in the outline of an eye's pupil</title>
+        <path class="base" d="M0 60 L860 60"/>
+        <path class="signal" d="M0 65.0 L3 73.1 L6 69.1 L9 62.7 L12 64.5 L15 68.3 L18 66.5 L21 65.5 L24 70.4 L27 70.8 L30 59.6 L33 48.2 L36 47.0 L39 49.6 L42 48.3 L45 49.8 L48 58.3 L51 63.0 L54 57.3 L57 52.7 L60 58.4 L63 66.1 L66 67.9 L69 70.2 L72 76.7 L75 76.8 L78 65.5 L81 55.5 L84 55.9 L87 58.0 L90 54.7 L93 53.3 L96 57.4 L99 56.8 L102 47.7 L105 43.0 L108 50.1 L111 59.1 L114 62.1 L117 66.0 L120 73.6 L123 74.5 L126 65.7 L129 60.3 L132 64.9 L135 69.0 L138 65.6 L141 62.6 L144 63.4 L147 58.5 L150 46.4 L153 40.7 L156 47.3 L159 54.3 L162 55.1 L165 57.5 L168 63.9 L171 64.5 L174 58.1 L177 57.8 L180 67.5 L183 74.6 L186 72.8 L189 70.7 L192 71.1 L195 64.9 L198 52.5 L201 47.6 L204 53.4 L207 57.2 L210 53.7 L213 52.1 L216 55.0 L219 53.3 L222 47.4 L225 50.3 L228 63.1 L231 71.7 L234 71.2 L237 70.9 L240 73.1 L243 68.8 L246 59.6 L249 58.2 L252 65.2 L255 66.8 L258 59.5 L261 54.3 L264 53.4 L267 48.5 L270 41.5 L273 44.6 L276 57.0 L279 64.0 L282 62.5 L285 62.7 L288 66.3 L291 65.0 L294 61.0 L297 65.4 L300 75.2 L303 75.9 L306 66.8 L309 60.8 L312 59.8 L315 54.0 L318 45.2 L321 45.7 L324 54.6 L327 58.9 L330 55.8 L333 53.9 L336 54.2 L339 52.0 L342 53.6 L345 66.9 L348 81.1 L351 78.5 L354 64.7 L357 60.5 L360 67.9 L363 69.8 L366 60.3 L369 52.1 L372 52.8 L375 57.3 L378 60.0 L381 58.3 L384 47.9 L387 34.0 L390 36.7 L393 63.1 L396 86.7 L399 79.0 L402 52.8 L405 45.1 L408 64.4 L411 83.8 L414 81.6 L417 65.4 L420 53.1 L423 54.1 L426 65.1 L429 71.3 L432 57.6 L435 32.1 L438 26.2 L441 52.7 L444 80.8 L447 75.5 L450 47.2 L453 35.0 L456 51.8 L459 75.1 L462 83.7 L465 77.5 L468 66.4 L471 59.2 L474 62.5 L477 70.8 L480 67.9 L483 51.1 L486 41.3 L489 52.3 L492 66.5 L495 61.5 L498 44.7 L501 38.8 L504 47.8 L507 58.9 L510 66.5 L513 72.7 L516 73.2 L519 65.9 L522 60.9 L525 65.9 L528 71.0 L531 66.8 L534 61.6 L537 64.2 L540 65.5 L543 55.4 L546 43.6 L549 43.3 L552 49.6 L555 52.1 L558 54.4 L561 61.4 L564 65.2 L567 59.5 L570 55.2 L573 61.9 L576 71.1 L579 72.4 L582 71.1 L585 73.6 L588 71.8 L591 60.1 L594 50.0 L597 51.6 L600 56.3 L603 54.6 L606 52.2 L609 55.2 L612 55.6 L615 48.6 L618 45.7 L621 55.0 L624 66.2 L627 69.1 L630 69.8 L633 73.9 L636 73.3 L639 64.1 L642 58.1 L645 62.9 L648 67.6 L651 63.5 L654 58.0 L657 57.1 L660 53.7 L663 45.2 L666 42.7 L669 51.2 L672 59.6 L675 60.6 L678 60.7 L681 64.1 L684 64.6 L687 60.7 L690 60.4 L693 65.6 L696 68.5 L699 65.6 L702 62.4 L705 61.4 L708 59.6 L711 57.5 L714 57.8 L717 59.4 L720 60.0 L774.0 60.0 L774.7 55.6 L775.4 51.2 L776.3 46.8 L777.8 42.4 L780.0 38.2 L783.1 34.5 L786.8 31.5 L790.9 28.9 L795.2 26.9 L799.9 25.3 L804.8 24.3 L809.8 24.3 L814.6 25.4 L819.0 27.7 L822.8 31.0 L825.8 34.6 L828.5 38.3 L831.1 41.8 L833.8 45.2 L836.8 48.8 L839.5 52.9 L841.5 57.5 L842.2 62.5 L841.6 67.6 L839.7 72.3 L837.0 76.5 L833.8 80.2 L830.4 83.5 L826.7 86.5 L822.8 89.0 L818.5 90.9 L814.0 92.0 L809.4 92.3 L804.9 92.1 L800.4 91.7 L795.9 91.1 L791.2 90.4 L786.3 89.1 L781.7 87.0 L777.7 83.8 L774.8 79.5 L773.2 74.6 L772.8 69.5 L773.3 64.6 L774.0 60.0"/>
+        <circle class="gaze" cx="807" cy="58" r="5"/>
+      </svg>
+      <p class="trace-note" data-i18n="trace_note">EEG to gaze: the two signals my research reads.</p>
+
+      <div class="actions">
+        <a class="btn btn-primary" href="#research" data-i18n="cta_research">See my research</a>
+        <a class="btn btn-ghost" href="https://github.com/kahlilzulmi" rel="me noopener" data-i18n="cta_github">Code on GitHub</a>
+      </div>
+    </div>
+
+    <section aria-labelledby="now-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="now-h" data-i18n="now_h">What I do now</h2>
         </div>
-
-        <div class="max-w-4xl mx-auto relative z-10">
-            <h1 class="text-4xl md:text-5xl font-bold tracking-tight mb-4 fade-in">Kahlil Gibran Al Zulmi</h1>
-            
-            <!-- Typewriter Element -->
-            <div class="text-xl md:text-2xl font-medium text-secondary mb-6 fade-in" style="animation-delay: 0.1s; min-height: 2rem;">
-                <span id="typewriter-text"></span><span class="text-accent blinker">|</span>
-            </div>
-
-            <p data-i18n="hero_desc" class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed fade-in" style="animation-delay: 0.2s;">
-                Bridging AI, Medical Tech, Interface Design, and Creative Exploration through human-machine hybrid collaboration.
-            </p>
+        <div class="now">
+          <div>
+            <h3 data-i18n="now1_h">Research intern</h3>
+            <p data-i18n="now1_p">At the Center for Artificial Intelligence and Digital Technology (KATD), ITS Surabaya. I write scoping reviews on brain-computer interfaces and eye tracking.</p>
+          </div>
+          <div>
+            <h3 data-i18n="now2_h">CEO, Hamilku.id</h3>
+            <p data-i18n="now2_p">A maternal telemedicine platform. I lead the rebuild of the product and its integration with Indonesia's national health data platform.</p>
+          </div>
+          <div>
+            <h3 data-i18n="now3_h">Preparing for a master's degree</h3>
+            <p data-i18n="now3_p">I graduated in medical technology from ITS in 2026. I am looking for master's research in computer science and health technology.</p>
+          </div>
         </div>
-    </header>
+      </div>
+    </section>
 
-    <main class="flex-grow max-w-7xl mx-auto px-6 py-12 w-full z-10">
-        <h2 data-i18n="section_title" class="text-3xl font-bold text-center text-accent dark:text-accent mb-10 fade-in" style="animation-delay: 0.3s;">
-            Portfolio of Expertise
-        </h2>
-        
-        <div class="flex flex-wrap justify-center gap-3 mb-12 fade-in" style="animation-delay: 0.4s;">
-            <button class="filter-btn active px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-accent text-white shadow-md hover:scale-105" data-filter="all">
-                <span data-i18n="filter_all">All</span>
-            </button>
-            <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 hover:scale-105" data-filter="tech">
-                <span data-i18n="filter_tech">Tech & Research</span>
-            </button>
-            <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 hover:scale-105" data-filter="collab">
-                <span data-i18n="filter_collab">Collaboration & Team</span>
-            </button>
-            <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-gray-200 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-700 hover:scale-105" data-filter="creative">
-                <span data-i18n="filter_creative">Creative & Personal</span>
-            </button>
+    <section id="research" aria-labelledby="research-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="research-h" data-i18n="research_h">Research</h2>
+          <p class="lede" data-i18n="research_lede">My work asks how machines can read the body's signals well enough to help people recover and learn.</p>
         </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 fade-in" style="animation-delay: 0.5s;" id="portfolio-grid">
-            
-            <!-- Hybrid Collaboration -->
-            <div class="portfolio-card bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col h-full cursor-default" data-category="tech collab">
-                <h3 data-i18n="card1_title" class="text-xl font-bold text-secondary dark:text-secondary mb-3 border-b-2 border-accent pb-2 inline-block self-start">Hybrid Collaboration: Human & AI</h3>
-                <p data-i18n="card1_desc" class="text-gray-600 dark:text-gray-400 mb-6 flex-grow">Experienced in bridging technical and non-technical communication with fellow researchers, academic advisors, and development teams. Simultaneously integrating workflows with advanced AI assistants (like Claude, Perplexity, and Google AI) to accelerate coding, NLP, and medical literature exploration.</p>
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">AI Pair Programming</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Team Coordination</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Prompt Engineering</span>
-                </div>
+        <ol class="papers" reversed>
+          <li>
+            <span class="when">2026</span>
+            <div>
+              <h3 data-i18n="p1_t">AI-driven EEG motor-imagery brain-computer interfaces for post-stroke rehabilitation: a scoping review</h3>
+              <p data-i18n="p1_d">A PRISMA-ScR scoping review of studies from 2020 to 2026 that use machine learning to decode imagined movement from EEG in stroke patients.</p>
+              <p class="meta"><span class="status" data-i18n="st_pub">Published</span><span data-i18n="p1_m">First author. ICITISEE 2026, IEEE Xplore.</span>
+              </p>
             </div>
-
-            <!-- AI & Software Eng -->
-            <div class="portfolio-card bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col h-full cursor-default" data-category="tech">
-                <h3 class="text-xl font-bold text-secondary dark:text-secondary mb-3 border-b-2 border-accent pb-2 inline-block self-start">AI & Software Engineering</h3>
-                <p data-i18n="card2_desc" class="text-gray-600 dark:text-gray-400 mb-6 flex-grow">Building intelligent systems and full-stack architectures. Actively involved in developing telemedicine apps, mental health chatbot systems, and eye-tracking data analysis for high-performance cognitive research.</p>
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Python</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Vue.js / Vite</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">OpenCV</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">ROS Noetic</span>
-                </div>
+          </li>
+          <li>
+            <span class="when">2026</span>
+            <div>
+              <h3 data-i18n="p2_t">Eye-tracking approaches to mind-wandering detection: a scoping review</h3>
+              <p data-i18n="p2_d">A review of how gaze, pupil and blink data can show when attention drifts away from a task. Sources: Scopus, PubMed and IEEE Xplore.</p>
+              <p class="meta"><span class="status wip" data-i18n="st_wip">In progress</span><span data-i18n="p2_m">Data extraction stage.</span></p>
             </div>
-
-            <!-- UI/UX Prototyping -->
-            <div class="portfolio-card bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col h-full cursor-default" data-category="tech collab">
-                <h3 class="text-xl font-bold text-secondary dark:text-secondary mb-3 border-b-2 border-accent pb-2 inline-block self-start">UI/UX Prototyping</h3>
-                <p data-i18n="card3_desc" class="text-gray-600 dark:text-gray-400 mb-6 flex-grow">Applying Gestalt principles and Design Thinking to create intuitive interfaces. Facilitating team ideation using collaborative whiteboards to build hospital information systems and digital health monitoring prototypes.</p>
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Figma</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">FigJam</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Wireframing</span>
-                </div>
+          </li>
+          <li>
+            <span class="when">2026</span>
+            <div>
+              <h3 data-i18n="p3_t">Gaze position from a gaming eye tracker with computer vision</h3>
+              <p data-i18n="p3_d">My undergraduate thesis. I extracted gaze position from a low-cost gaming eye tracker by detecting imperfect circles in its image stream.</p>
+              <p class="meta"><span class="status" data-i18n="st_thesis">Thesis</span><span data-i18n="p3_m">Bachelor of Medical Technology, ITS Surabaya.</span></p>
             </div>
+          </li>
+        </ol>
+      </div>
+    </section>
 
-            <!-- Audio Production -->
-            <div class="portfolio-card bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col h-full cursor-default" data-category="creative">
-                <h3 data-i18n="card4_title" class="text-xl font-bold text-secondary dark:text-secondary mb-3 border-b-2 border-accent pb-2 inline-block self-start">Creative Audio Production</h3>
-                <p data-i18n="card4_desc" class="text-gray-600 dark:text-gray-400 mb-6 flex-grow">Exploring amateur music production with a technical approach. Accustomed to vocal recording, assembling original tracks, and editing processes using the comping method to perfect independent EP projects.</p>
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">LMMS</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Audacity</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Vocal Editing</span>
-                </div>
-            </div>
-            
-            <!-- Beyond the Screen -->
-            <div class="portfolio-card bg-white dark:bg-gray-800 p-8 rounded-2xl shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 flex flex-col h-full cursor-default" data-category="creative">
-                <h3 data-i18n="card5_title" class="text-xl font-bold text-secondary dark:text-secondary mb-3 border-b-2 border-accent pb-2 inline-block self-start">Beyond the Screen</h3>
-                <p data-i18n="card5_desc" class="text-gray-600 dark:text-gray-400 mb-6 flex-grow">Maintaining mental and physical stamina through an active lifestyle and interactive entertainment. Applying discipline from the real-world running track to project completion perseverance, while occasionally pumping adrenaline on virtual race circuits.</p>
-                <div class="flex flex-wrap gap-2 mt-auto">
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Endurance Running</span>
-                    <span class="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-1 rounded-full text-xs font-medium">Sim Racing</span>
-                </div>
-            </div>
-
+    <section id="projects" aria-labelledby="projects-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="projects-h" data-i18n="projects_h">Projects</h2>
+          <p class="lede" data-i18n="projects_lede">Things I build, alone or with a team.</p>
         </div>
-    </main>
+        <div class="projects">
+          <article class="project lead">
+            <h3>Hamilku.id</h3>
+            <p class="role-line" data-i18n="pr1_r">CEO, leading product and engineering</p>
+            <p data-i18n="pr1_d">A telemedicine platform for pregnant mothers and the midwives and doctors who care for them. I lead the product rebuild, its security work, and its link to SATUSEHAT, the national health data platform.</p>
+            <ul class="tags"><li>C#</li><li>Blazor</li><li>SaaS</li><li>SATUSEHAT</li></ul>
+            <a class="more" href="https://hamilku.id" rel="noopener" data-i18n="pr1_link">Visit Hamilku.id</a>
+          </article>
+          <article class="project">
+            <h3>Chronoward</h3>
+            <p class="role-line" data-i18n="pr3_r">Desktop app</p>
+            <p data-i18n="pr3_d">A time-use tracker that works across devices, like Digital Wellbeing for every screen you own.</p>
+            <ul class="tags"><li>Tauri</li><li>Rust</li></ul>
+          </article>
+          <article class="project">
+            <h3 data-i18n="pr4_t">Daily Dzikir</h3>
+            <p class="role-line" data-i18n="pr4_r">Web app on this site</p>
+            <p data-i18n="pr4_d">Morning and evening dzikir from Hisnul Muslim, with a counter, Uthmani text, and dark mode.</p>
+            <ul class="tags"><li>HTML</li><li>JavaScript</li></ul>
+            <a class="more" href="dzikir.html" data-i18n="pr4_link">Open Daily Dzikir</a>
+          </article>
+          <article class="project">
+            <h3 data-i18n="pr5_t">Health systems prototypes</h3>
+            <p class="role-line" data-i18n="pr5_r">Team projects</p>
+            <p data-i18n="pr5_d">A mental health chatbot, hospital information system designs, and digital health monitoring prototypes, built in student and lab teams.</p>
+            <ul class="tags"><li>Vue.js</li><li>Vite</li><li>Figma</li><li>ROS Noetic</li></ul>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    <footer class="bg-gray-900 dark:bg-black text-gray-400 py-8 text-center mt-auto border-t border-gray-800 transition-colors duration-300 z-10 relative">
-        <p class="max-w-xl mx-auto px-6">
-            <span data-i18n="footer_text">Let's collaborate. Find my code on</span> 
-            <a href="https://github.com/kahlilzulmi" target="_blank" class="text-accent hover:text-white transition-colors">GitHub</a> 
-            <span data-i18n="footer_text2">or contact me for technical and research discussions.</span>
-        </p>
-        <p class="text-xs text-gray-600 dark:text-gray-500 mt-4 font-mono">Tip: Type 'RACE' on your keyboard 🏎️</p>
-    </footer>
+    <section id="skills" aria-labelledby="skills-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="skills-h" data-i18n="skills_h">Skills</h2>
+        </div>
+        <dl class="skills">
+          <div>
+            <dt data-i18n="sk1_t">AI and software engineering</dt>
+            <dd><span data-i18n="sk1_d">Intelligent systems and full-stack apps: telemedicine, chatbots, and eye-tracking data analysis for cognitive research.</span>
+              <ul class="tags"><li>Python</li><li>OpenCV</li><li>C# / Blazor</li><li>Vue.js / Vite</li><li>Tauri</li><li>ROS Noetic</li></ul></dd>
+          </div>
+          <div>
+            <dt data-i18n="sk2_t">Research methods</dt>
+            <dd><span data-i18n="sk2_d">Scoping reviews from search strategy to data extraction, with PRISMA-ScR reporting and a team of screeners.</span>
+              <ul class="tags"><li>PRISMA-ScR</li><li>Scopus</li><li>PubMed</li><li>IEEE Xplore</li><li data-i18n="tag_extract">Data extraction</li></ul></dd>
+          </div>
+          <div>
+            <dt data-i18n="sk3_t">UI/UX prototyping</dt>
+            <dd><span data-i18n="sk3_d">Gestalt principles and Design Thinking for clear interfaces. I run team ideation on shared whiteboards.</span>
+              <ul class="tags"><li>Figma</li><li>FigJam</li><li data-i18n="tag_wire">Wireframing</li></ul></dd>
+          </div>
+          <div>
+            <dt data-i18n="sk4_t">Working with people and AI</dt>
+            <dd><span data-i18n="sk4_d">I translate between technical and non-technical people: researchers, advisors and developers. I use AI assistants such as Claude, Perplexity and Google AI to speed up coding and literature work, and I check their output.</span>
+              <ul class="tags"><li data-i18n="tag_pair">AI pair programming</li><li data-i18n="tag_team">Team coordination</li><li data-i18n="tag_prompt">Prompt engineering</li></ul></dd>
+          </div>
+          <div>
+            <dt data-i18n="sk5_t">Creative and personal</dt>
+            <dd><span data-i18n="sk5_d">Amateur music production: vocal recording, original tracks, and comping. Away from the screen, endurance running, and sim racing on virtual circuits.</span>
+              <ul class="tags"><li>LMMS</li><li>Audacity</li><li data-i18n="tag_run">Running</li><li data-i18n="tag_sim">Sim racing</li></ul></dd>
+          </div>
+        </dl>
+      </div>
+    </section>
 
-    <script>
-        // --- 1. Internationalization (i18n) Data ---
-        const translations = {
-            en: {
-                hero_desc: "Bridging AI, Medical Tech, Interface Design, and Creative Exploration through human-machine hybrid collaboration.",
-                section_title: "Portfolio of Expertise",
-                filter_all: "All",
-                filter_tech: "Tech & Research",
-                filter_collab: "Collaboration & Team",
-                filter_creative: "Creative & Personal",
-                card1_title: "Hybrid Collaboration: Human & AI",
-                card1_desc: "Experienced in bridging technical and non-technical communication with fellow researchers, academic advisors, and development teams. Simultaneously integrating workflows with advanced AI assistants (like Claude, Perplexity, and Google AI) to accelerate coding, NLP, and medical literature exploration.",
-                card2_desc: "Building intelligent systems and full-stack architectures. Actively involved in developing telemedicine apps, mental health chatbot systems, and eye-tracking data analysis for high-performance cognitive research.",
-                card3_desc: "Applying Gestalt principles and Design Thinking to create intuitive interfaces. Facilitating team ideation using collaborative whiteboards to build hospital information systems and digital health monitoring prototypes.",
-                card4_title: "Creative Audio Production",
-                card4_desc: "Exploring amateur music production with a technical approach. Accustomed to vocal recording, assembling original tracks, and editing processes using the comping method to perfect independent EP projects.",
-                card5_title: "Beyond the Screen",
-                card5_desc: "Maintaining mental and physical stamina through an active lifestyle and interactive entertainment. Applying discipline from the real-world running track to project completion perseverance, while occasionally pumping adrenaline on virtual race circuits.",
-                footer_text: "Let's collaborate. Find my code on",
-                footer_text2: "or contact me for technical and research discussions."
-            },
-            id: {
-                hero_desc: "Menjembatani AI, Teknologi Medis, Desain Antarmuka, dan Eksplorasi Kreatif melalui kolaborasi hibrida antara manusia dan mesin.",
-                section_title: "Portofolio Keahlian",
-                filter_all: "Semua",
-                filter_tech: "Teknologi & Riset",
-                filter_collab: "Kolaborasi & Tim",
-                filter_creative: "Kreatif & Personal",
-                card1_title: "Kolaborasi Hibrida: Manusia & AI",
-                card1_desc: "Berpengalaman menjembatani komunikasi teknis dan non-teknis dengan rekan peneliti, dosen pembimbing, dan tim pengembang. Sekaligus mengintegrasikan alur kerja dengan asisten AI tingkat lanjut (seperti Claude, Perplexity, dan Google AI) untuk mengakselerasi penulisan kode, NLP, dan eksplorasi literatur medis.",
-                card2_desc: "Membangun sistem cerdas dan arsitektur full-stack. Terlibat aktif dalam pengembangan aplikasi telemedicine, sistem chatbot kesehatan mental, serta analisis data pelacakan penglihatan (eye-tracking) untuk riset kognitif berkinerja tinggi.",
-                card3_desc: "Menerapkan prinsip Gestalt dan Design Thinking untuk menciptakan antarmuka yang intuitif. Memfasilitasi ideasi tim menggunakan papan kerja kolaboratif untuk membangun purwarupa sistem informasi rumah sakit dan pemantauan kesehatan digital.",
-                card4_title: "Produksi Audio Kreatif",
-                card4_desc: "Mengeksplorasi produksi musik amatir dengan pendekatan teknis. Terbiasa melakukan perekaman vokal, perakitan track orisinal, hingga proses penyuntingan menggunakan metode comping untuk menyempurnakan proyek EP independen.",
-                card5_title: "Di Luar Layar",
-                card5_desc: "Menjaga stamina mental dan fisik melalui gaya hidup aktif dan hiburan interaktif. Mampu menerapkan disiplin dari lintasan lari dunia nyata ke dalam ketekunan penyelesaian proyek, sambil sesekali memacu adrenalin di sirkuit balap virtual.",
-                footer_text: "Mari berkolaborasi. Temukan kode saya di",
-                footer_text2: "atau hubungi saya untuk diskusi teknis dan riset."
-            }
-        };
+    <section id="contact" class="contact" aria-labelledby="contact-h">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 id="contact-h" data-i18n="contact_h">Let's work together</h2>
+        </div>
+        <p data-i18n="contact_p">I am happy to talk about research, health technology, and software. The fastest way to reach me is GitHub.</p>
+        <div class="links">
+          <a class="btn btn-primary" href="https://github.com/kahlilzulmi" rel="me noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
 
-        // --- 2. Typewriter Effect Logic ---
-        const typeRoles = {
-            en: ["Multidisciplinary Developer.", "Medical Tech Researcher.", "UI/UX Prototyper.", "Amateur Audio Producer."],
-            id: ["Pengembang Multidisiplin.", "Peneliti Teknologi Medis.", "Perancang UI/UX.", "Produser Audio Amatir."]
-        };
-        
-        let roleIndex = 0;
-        let charIndex = 0;
-        let isDeleting = false;
-        let currentLang = 'en';
+  <footer>
+    <div class="wrap">
+      <p>© 2026 Kahlil Gibran Al Zulmi</p>
+      <p class="egg" data-i18n="egg">On a keyboard, type "race".</p>
+    </div>
+  </footer>
 
-        function typeWriter() {
-            const currentRoles = typeRoles[currentLang];
-            const currentText = currentRoles[roleIndex];
-            const textElement = document.getElementById('typewriter-text');
-            
-            if (!textElement) return;
+  <script>
+    (function () {
+      var root = document.documentElement;
 
-            if (isDeleting) {
-                textElement.innerText = currentText.substring(0, charIndex - 1);
-                charIndex--;
-            } else {
-                textElement.innerText = currentText.substring(0, charIndex + 1);
-                charIndex++;
-            }
-
-            let typeSpeed = isDeleting ? 50 : 100;
-
-            if (!isDeleting && charIndex === currentText.length) {
-                typeSpeed = 2000; // Pause at end of word
-                isDeleting = true;
-            } else if (isDeleting && charIndex === 0) {
-                isDeleting = false;
-                roleIndex = (roleIndex + 1) % currentRoles.length;
-                typeSpeed = 500; // Pause before typing next word
-            }
-
-            setTimeout(typeWriter, typeSpeed);
+      var t = {
+        en: {
+          skip: "Skip to content",
+          nav_research: "Research", nav_projects: "Projects", nav_skills: "Skills", nav_contact: "Contact",
+          role: "Medical technology researcher and developer. I study brain signals and eye movements, and I build software for health care.",
+          trace_title: "A brain-signal line that ends in the outline of an eye's pupil",
+          trace_note: "EEG to gaze: the two signals my research reads.",
+          cta_research: "See my research", cta_github: "Code on GitHub",
+          now_h: "What I do now",
+          now1_h: "Research intern",
+          now1_p: "At the Center for Artificial Intelligence and Digital Technology (KATD), ITS Surabaya. I write scoping reviews on brain-computer interfaces and eye tracking.",
+          now2_h: "CEO, Hamilku.id",
+          now2_p: "A maternal telemedicine platform. I lead the rebuild of the product and its integration with Indonesia's national health data platform.",
+          now3_h: "Preparing for a master's degree",
+          now3_p: "I graduated in medical technology from ITS in 2026. I am looking for master's research in computer science and health technology.",
+          research_h: "Research",
+          research_lede: "My work asks how machines can read the body's signals well enough to help people recover and learn.",
+          p1_t: "AI-driven EEG motor-imagery brain-computer interfaces for post-stroke rehabilitation: a scoping review",
+          p1_d: "A PRISMA-ScR scoping review of studies from 2020 to 2026 that use machine learning to decode imagined movement from EEG in stroke patients.",
+          p1_m: "First author. ICITISEE 2026, IEEE Xplore.",
+          p2_t: "Eye-tracking approaches to mind-wandering detection: a scoping review",
+          p2_d: "A review of how gaze, pupil and blink data can show when attention drifts away from a task. Sources: Scopus, PubMed and IEEE Xplore.",
+          p2_m: "Data extraction stage.",
+          p3_t: "Gaze position from a gaming eye tracker with computer vision",
+          p3_d: "My undergraduate thesis. I extracted gaze position from a low-cost gaming eye tracker by detecting imperfect circles in its image stream.",
+          p3_m: "Bachelor of Medical Technology, ITS Surabaya.",
+          st_pub: "Published", st_wip: "In progress", st_thesis: "Thesis",
+          projects_h: "Projects", projects_lede: "Things I build, alone or with a team.",
+          pr1_r: "CEO, leading product and engineering",
+          pr1_d: "A telemedicine platform for pregnant mothers and the midwives and doctors who care for them. I lead the product rebuild, its security work, and its link to SATUSEHAT, the national health data platform.",
+          pr1_link: "Visit Hamilku.id",
+          pr3_r: "Desktop app",
+          pr3_d: "A time-use tracker that works across devices, like Digital Wellbeing for every screen you own.",
+          pr4_t: "Daily Dzikir", pr4_r: "Web app on this site",
+          pr4_d: "Morning and evening dzikir from Hisnul Muslim, with a counter, Uthmani text, and dark mode.",
+          pr4_link: "Open Daily Dzikir",
+          pr5_t: "Health systems prototypes", pr5_r: "Team projects",
+          pr5_d: "A mental health chatbot, hospital information system designs, and digital health monitoring prototypes, built in student and lab teams.",
+          skills_h: "Skills",
+          sk1_t: "AI and software engineering",
+          sk1_d: "Intelligent systems and full-stack apps: telemedicine, chatbots, and eye-tracking data analysis for cognitive research.",
+          sk2_t: "Research methods",
+          sk2_d: "Scoping reviews from search strategy to data extraction, with PRISMA-ScR reporting and a team of screeners.",
+          sk3_t: "UI/UX prototyping",
+          sk3_d: "Gestalt principles and Design Thinking for clear interfaces. I run team ideation on shared whiteboards.",
+          sk4_t: "Working with people and AI",
+          sk4_d: "I translate between technical and non-technical people: researchers, advisors and developers. I use AI assistants such as Claude, Perplexity and Google AI to speed up coding and literature work, and I check their output.",
+          sk5_t: "Creative and personal",
+          sk5_d: "Amateur music production: vocal recording, original tracks, and comping. Away from the screen, endurance running, and sim racing on virtual circuits.",
+          tag_extract: "Data extraction", tag_wire: "Wireframing", tag_pair: "AI pair programming", tag_team: "Team coordination", tag_prompt: "Prompt engineering", tag_run: "Running", tag_sim: "Sim racing",
+          contact_h: "Let's work together",
+          contact_p: "I am happy to talk about research, health technology, and software. The fastest way to reach me is GitHub.",
+          egg: "On a keyboard, type \"race\".",
+          theme_to_dark: "Switch to dark theme", theme_to_light: "Switch to light theme"
+        },
+        id: {
+          skip: "Langsung ke isi",
+          nav_research: "Riset", nav_projects: "Proyek", nav_skills: "Keahlian", nav_contact: "Kontak",
+          role: "Peneliti dan pengembang teknologi kedokteran. Saya meneliti sinyal otak dan gerak mata, serta membangun perangkat lunak untuk layanan kesehatan.",
+          trace_title: "Garis sinyal otak yang berakhir menjadi bentuk pupil mata",
+          trace_note: "Dari EEG ke arah pandang: dua sinyal yang dibaca riset saya.",
+          cta_research: "Lihat riset saya", cta_github: "Kode di GitHub",
+          now_h: "Kegiatan saya sekarang",
+          now1_h: "Peneliti magang",
+          now1_p: "Di Pusat Studi Kecerdasan Artifisial dan Teknologi Digital (KATD), ITS Surabaya. Saya menulis kajian cakupan (scoping review) tentang antarmuka otak-komputer dan pelacakan mata.",
+          now2_h: "CEO Hamilku.id",
+          now2_p: "Platform telemedis untuk ibu hamil. Saya memimpin pembangunan ulang produk dan integrasinya dengan platform data kesehatan nasional.",
+          now3_h: "Persiapan studi magister",
+          now3_p: "Saya lulus dari Teknologi Kedokteran ITS pada 2026. Saya mencari riset magister di bidang ilmu komputer dan teknologi kesehatan.",
+          research_h: "Riset",
+          research_lede: "Riset saya bertanya: bagaimana mesin dapat membaca sinyal tubuh dengan cukup baik untuk membantu orang pulih dan belajar?",
+          p1_t: "AI-driven EEG motor-imagery brain-computer interfaces for post-stroke rehabilitation: a scoping review",
+          p1_d: "Kajian cakupan berstandar PRISMA-ScR atas studi tahun 2020–2026 yang memakai pembelajaran mesin untuk membaca gerakan yang dibayangkan (motor imagery) dari EEG pasien pascastroke.",
+          p1_m: "Penulis pertama. ICITISEE 2026, IEEE Xplore.",
+          p2_t: "Eye-tracking approaches to mind-wandering detection: a scoping review",
+          p2_d: "Kajian tentang cara data arah pandang, pupil, dan kedipan menunjukkan saat perhatian lepas dari tugas. Sumber: Scopus, PubMed, dan IEEE Xplore.",
+          p2_m: "Tahap ekstraksi data.",
+          p3_t: "Posisi pandang dari pelacak mata gim dengan visi komputer",
+          p3_d: "Tugas akhir sarjana saya. Saya mengambil posisi pandang dari pelacak mata gim berbiaya rendah dengan mendeteksi lingkaran tidak sempurna pada citranya.",
+          p3_m: "Sarjana Teknologi Kedokteran, ITS Surabaya.",
+          st_pub: "Terbit", st_wip: "Sedang berjalan", st_thesis: "Tugas akhir",
+          projects_h: "Proyek", projects_lede: "Hal-hal yang saya bangun, sendiri atau bersama tim.",
+          pr1_r: "CEO, memimpin produk dan rekayasa",
+          pr1_d: "Platform telemedis untuk ibu hamil serta bidan dan dokter yang merawat mereka. Saya memimpin pembangunan ulang produk, keamanannya, dan sambungannya ke SATUSEHAT, platform data kesehatan nasional.",
+          pr1_link: "Kunjungi Hamilku.id",
+          pr3_r: "Aplikasi desktop",
+          pr3_d: "Pencatat waktu pemakaian lintas perangkat, seperti Digital Wellbeing untuk semua layar yang Anda punya.",
+          pr4_t: "Dzikir Harian", pr4_r: "Aplikasi web di situs ini",
+          pr4_d: "Dzikir pagi dan petang dari Hisnul Muslim, dengan penghitung, teks Utsmani, dan mode gelap.",
+          pr4_link: "Buka Dzikir Harian",
+          pr5_t: "Purwarupa sistem kesehatan", pr5_r: "Proyek tim",
+          pr5_d: "Chatbot kesehatan mental, rancangan sistem informasi rumah sakit, dan purwarupa pemantauan kesehatan digital, dibuat bersama tim mahasiswa dan laboratorium.",
+          skills_h: "Keahlian",
+          sk1_t: "AI dan rekayasa perangkat lunak",
+          sk1_d: "Sistem cerdas dan aplikasi full-stack: telemedis, chatbot, serta analisis data pelacakan mata untuk riset kognitif.",
+          sk2_t: "Metode riset",
+          sk2_d: "Kajian cakupan dari strategi pencarian hingga ekstraksi data, dengan pelaporan PRISMA-ScR dan tim penyaring.",
+          sk3_t: "Purwarupa UI/UX",
+          sk3_d: "Prinsip Gestalt dan Design Thinking untuk antarmuka yang jelas. Saya memandu ideasi tim di papan kerja bersama.",
+          sk4_t: "Bekerja dengan manusia dan AI",
+          sk4_d: "Saya menjembatani orang teknis dan nonteknis: peneliti, dosen pembimbing, dan pengembang. Saya memakai asisten AI seperti Claude, Perplexity, dan Google AI untuk mempercepat penulisan kode dan kajian literatur, lalu saya memeriksa hasilnya.",
+          sk5_t: "Kreatif dan personal",
+          sk5_d: "Produksi musik amatir: perekaman vokal, lagu orisinal, dan comping. Di luar layar: lari jarak jauh dan balap simulasi di sirkuit virtual.",
+          tag_extract: "Ekstraksi data", tag_wire: "Wireframe", tag_pair: "Pemrograman berpasangan dengan AI", tag_team: "Koordinasi tim", tag_prompt: "Rekayasa prompt", tag_run: "Lari", tag_sim: "Balap simulasi",
+          contact_h: "Mari bekerja sama",
+          contact_p: "Saya senang berdiskusi tentang riset, teknologi kesehatan, dan perangkat lunak. Cara tercepat menghubungi saya adalah lewat GitHub.",
+          egg: "Di papan ketik, ketik \"race\".",
+          theme_to_dark: "Ganti ke tema gelap", theme_to_light: "Ganti ke tema terang"
         }
+      };
 
-        // --- 3. Language & Theme Logic ---
-        function setLanguage(lang) {
-            currentLang = lang;
-            
-            // Reset typewriter when language changes
-            roleIndex = 0;
-            charIndex = 0;
-            isDeleting = false;
-            
-            const btnEn = document.getElementById('btn-en');
-            const btnId = document.getElementById('btn-id');
-            
-            if(lang === 'en') {
-                btnEn.className = "px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 bg-accent text-white shadow-md";
-                btnId.className = "px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer";
-            } else {
-                btnId.className = "px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 bg-accent text-white shadow-md";
-                btnEn.className = "px-4 py-1.5 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-pointer";
-            }
+      var lang = root.lang === 'id' ? 'id' : 'en';
 
-            const elements = document.querySelectorAll('[data-i18n]');
-            elements.forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (translations[lang][key]) {
-                    el.style.opacity = 0;
-                    setTimeout(() => {
-                        el.innerText = translations[lang][key];
-                        el.style.opacity = 1;
-                    }, 150);
-                }
-            });
-        }
-
-        let isDark = true;
-        function toggleTheme() {
-            isDark = !isDark;
-            updateThemeUI();
-        }
-
-        function updateThemeUI() {
-            const darkIcon = document.getElementById('theme-toggle-dark-icon');
-            const lightIcon = document.getElementById('theme-toggle-light-icon');
-            
-            if (isDark) {
-                document.documentElement.classList.add('dark');
-                lightIcon.classList.remove('hidden');
-                darkIcon.classList.add('hidden');
-            } else {
-                document.documentElement.classList.remove('dark');
-                lightIcon.classList.add('hidden');
-                darkIcon.classList.remove('hidden');
-            }
-        }
-
-        // --- 4. Portfolio Filter Logic ---
-        const filterBtns = document.querySelectorAll('.filter-btn');
-        const cards = document.querySelectorAll('.portfolio-card');
-
-        filterBtns.forEach(btn => {
-            btn.addEventListener('click', () => {
-                filterBtns.forEach(b => {
-                    b.classList.remove('bg-accent', 'text-white', 'shadow-md', 'active');
-                    b.classList.add('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
-                });
-                btn.classList.remove('bg-gray-200', 'dark:bg-gray-800', 'text-gray-700', 'dark:text-gray-300');
-                btn.classList.add('bg-accent', 'text-white', 'shadow-md', 'active');
-
-                const filterValue = btn.getAttribute('data-filter');
-                cards.forEach(card => {
-                    const categories = card.getAttribute('data-category').split(' ');
-                    if (filterValue === 'all' || categories.includes(filterValue)) {
-                        card.style.display = 'flex';
-                        setTimeout(() => { card.style.opacity = '1'; card.style.transform = 'scale(1)'; }, 50);
-                    } else {
-                        card.style.opacity = '0';
-                        card.style.transform = 'scale(0.95)';
-                        setTimeout(() => { card.style.display = 'none'; }, 300);
-                    }
-                });
-            });
+      function setLang(l) {
+        lang = l;
+        root.lang = l;
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var v = t[l][el.getAttribute('data-i18n')];
+          if (v) el.textContent = v;
         });
-
-        // --- 5. 3D Tilt Effect on Cards ---
-        // Only apply on non-touch devices for better UX
-        if (window.matchMedia("(pointer: fine)").matches) {
-            cards.forEach(card => {
-                card.addEventListener('mousemove', (e) => {
-                    // Remove the smooth transition momentarily so it tracks cursor perfectly
-                    card.style.transition = 'none';
-                    
-                    const rect = card.getBoundingClientRect();
-                    const x = e.clientX - rect.left; // x position within the element
-                    const y = e.clientY - rect.top;  // y position within the element
-                    
-                    const centerX = rect.width / 2;
-                    const centerY = rect.height / 2;
-                    
-                    // Calculate rotation (max 10 degrees)
-                    const rotateX = ((y - centerY) / centerY) * -10;
-                    const rotateY = ((x - centerX) / centerX) * 10;
-                    
-                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
-                });
-                
-                card.addEventListener('mouseleave', () => {
-                    // Restore smooth transition to snap back
-                    card.style.transition = 'transform 0.4s cubic-bezier(0.25, 0.8, 0.25, 1), box-shadow 0.4s ease';
-                    card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`;
-                });
-            });
-        }
-
-        // --- 6. Secret Easter Egg (Konami Code Style: R-A-C-E) ---
-        const secretWord = ['r', 'a', 'c', 'e'];
-        let userInput = [];
-
-        window.addEventListener('keydown', (e) => {
-            userInput.push(e.key.toLowerCase());
-            userInput = userInput.slice(-secretWord.length); // Keep array length to 4
-            
-            if (userInput.join('') === secretWord.join('')) {
-                spawnRaceCar();
-                userInput = []; // Reset
-            }
+        document.querySelectorAll('[data-lang]').forEach(function (b) {
+          b.setAttribute('aria-pressed', String(b.dataset.lang === l));
         });
+        updateThemeLabel();
+        try { localStorage.setItem('kz-lang', l); } catch (e) {}
+      }
 
-        function spawnRaceCar() {
-            const car = document.createElement('div');
-            car.innerText = '🏎️💨';
-            car.className = 'car-race';
-            document.body.appendChild(car);
-            
-            // Force reflow
+      var themeBtn = document.getElementById('theme-btn');
+      function updateThemeLabel() {
+        var dark = root.dataset.theme === 'dark';
+        themeBtn.setAttribute('aria-label', t[lang][dark ? 'theme_to_light' : 'theme_to_dark']);
+      }
+      themeBtn.addEventListener('click', function () {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('kz-theme', root.dataset.theme); } catch (e) {}
+        updateThemeLabel();
+      });
+
+      document.querySelectorAll('[data-lang]').forEach(function (b) {
+        b.addEventListener('click', function () { setLang(b.dataset.lang); });
+      });
+
+      setLang(lang);
+
+      // Easter egg kept from the old site: type "race".
+      var typed = '';
+      window.addEventListener('keydown', function (e) {
+        if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+        if (!e.key || e.key.length !== 1) return;
+        typed = (typed + e.key.toLowerCase()).slice(-4);
+        if (typed === 'race') {
+          typed = '';
+          var car = document.createElement('div');
+          car.textContent = '🏎️💨';
+          car.className = 'car-race';
+          car.setAttribute('aria-hidden', 'true');
+          document.body.appendChild(car);
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            car.style.left = '45vw';
+          } else {
             void car.offsetWidth;
-            
-            // Trigger animation
             car.style.left = '110vw';
-            
-            // Clean up after animation finishes
-            setTimeout(() => {
-                car.remove();
-            }, 3000);
+          }
+          setTimeout(function () { car.remove(); }, 3000);
         }
-
-        // Initialize Everything
-        window.onload = () => {
-            setLanguage('en');
-            updateThemeUI();
-            setTimeout(typeWriter, 1000); // Start typing effect after 1s delay
-        };
-
-    </script>
+      });
+    })();
+  </script>
 </body>
 </html>
