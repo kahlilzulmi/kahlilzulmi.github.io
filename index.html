@@ -138,12 +138,14 @@
     /* ---------- Hero ---------- */
     .hero { padding: clamp(3rem, 9vw, 6.5rem) 0 2.5rem; }
     .hero h1 {
-      font-size: clamp(2.6rem, 7.4vw, 5.25rem);
-      line-height: 1.02;
+      /* The full name stays on one line: the size follows the screen width,
+         and a small script shrinks it further if a font is wider than planned. */
+      font-size: clamp(1.25rem, calc((100vw - 2.5rem) / 11), 5.25rem);
+      line-height: 1.05;
       font-weight: 800;
       letter-spacing: -0.035em;
       margin: 0;
-      max-width: 14ch;
+      white-space: nowrap;
     }
     .hero .role { font-size: clamp(1.15rem, 2.4vw, 1.4rem); color: var(--muted); margin: 1.25rem 0 0; max-width: 44ch; }
     .trace { display: block; width: 100%; height: auto; margin: 2.25rem 0 0.5rem; overflow: visible; }
@@ -574,6 +576,20 @@
       });
 
       setLang(lang);
+
+      // Keep the full name on one line on every screen width.
+      var nameEl = document.querySelector('.hero h1');
+      function fitName() {
+        nameEl.style.fontSize = '';
+        for (var i = 0; i < 5 && nameEl.scrollWidth > nameEl.clientWidth; i++) {
+          var size = parseFloat(getComputedStyle(nameEl).fontSize);
+          nameEl.style.fontSize = (size * nameEl.clientWidth / nameEl.scrollWidth * 0.98) + 'px';
+        }
+      }
+      fitName();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+      var fitTimer;
+      window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitName, 100); });
 
 
     })();
