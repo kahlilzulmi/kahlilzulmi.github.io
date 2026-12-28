@@ -225,19 +225,13 @@
     .contact p { max-width: var(--measure); }
     .links { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
 
-    /* Winning car: shown only when the model file exists */
-    .car-stage { position: relative; aspect-ratio: 16 / 10; max-height: 26rem; width: 100%; background: radial-gradient(ellipse at 50% 70%, var(--teal-soft), var(--surface) 70%); border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; }
-    .car-stage model-viewer { width: 100%; height: 100%; --poster-color: transparent; }
-    .car-stage .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 0.9375rem; }
-    .credit { font-size: 0.875rem; color: var(--muted); margin-top: 0.75rem; max-width: var(--measure); }
-
     footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: 0.9375rem; }
     footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
     footer p { margin: 0; }
 
 
     @media print {
-      .bar, .actions, .trace, .car-stage { display: none; }
+      .bar, .actions, .trace { display: none; }
       section { break-inside: avoid; }
     }
   </style>
@@ -416,17 +410,6 @@
       </div>
     </section>
 
-    <section id="car" aria-labelledby="car-h" hidden>
-      <div class="wrap">
-        <div class="sec-head">
-          <h2 id="car-h" data-i18n="car_h">Winning car</h2>
-          <p class="lede" data-i18n="car_p">The 2015 Ford Mustang GT that won my races in Need for Speed Heat and Forza Horizon 4. Drag to turn it.</p>
-        </div>
-        <div class="car-stage" id="car-stage"><p class="loading" data-i18n="car_loading">Loading the 3D model…</p></div>
-        <p class="credit"><span data-i18n="car_credit_a">3D model:</span> <a href="https://sketchfab.com/3d-models/mustang-gt-2015-2d3adbb1be6744b98546981abf2dc6a3" rel="noopener">“Mustang Gt 2015”</a> <span data-i18n="car_credit_b">by funassets on Sketchfab, licensed</span> <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener license">CC BY 4.0</a>. <span data-i18n="car_tm">Ford and Mustang are trademarks of Ford Motor Company. This is a fan display.</span></p>
-      </div>
-    </section>
-
     <section id="contact" class="contact" aria-labelledby="contact-h">
       <div class="wrap">
         <div class="sec-head">
@@ -500,12 +483,6 @@
           sk5_t: "Creative and personal",
           sk5_d: "Amateur music production: vocal recording, original tracks, and comping. Outside academics, I run and train calisthenics. On screen, I race in driving games.",
           tag_extract: "Data extraction", tag_wire: "Wireframing", tag_pair: "AI pair programming", tag_team: "Team coordination", tag_prompt: "Prompt engineering", tag_run: "Running", tag_cal: "Calisthenics", tag_sim: "Sim racing",
-          car_h: "Winning car",
-          car_p: "The 2015 Ford Mustang GT that won my races in Need for Speed Heat and Forza Horizon 4. Drag to turn it.",
-          car_loading: "Loading the 3D model…",
-          car_alt: "3D model of a 2015 Ford Mustang GT",
-          car_credit_a: "3D model:", car_credit_b: "by funassets on Sketchfab, licensed",
-          car_tm: "Ford and Mustang are trademarks of Ford Motor Company. This is a fan display.",
           contact_h: "Let's work together",
           contact_p: "I am happy to talk about research, health technology, and software. The fastest way to reach me is GitHub.",
           theme_to_dark: "Switch to dark theme", theme_to_light: "Switch to light theme"
@@ -559,12 +536,6 @@
           sk5_t: "Kreatif dan personal",
           sk5_d: "Produksi musik amatir: perekaman vokal, lagu orisinal, dan comping. Di luar kegiatan akademik, saya berlari dan berlatih kalistenik. Di layar, saya balapan di gim mobil.",
           tag_extract: "Ekstraksi data", tag_wire: "Wireframe", tag_pair: "Pemrograman berpasangan dengan AI", tag_team: "Koordinasi tim", tag_prompt: "Rekayasa prompt", tag_run: "Lari", tag_cal: "Kalistenik", tag_sim: "Balap simulasi",
-          car_h: "Mobil andalan",
-          car_p: "Ford Mustang GT 2015 yang membawa saya menang di Need for Speed Heat dan Forza Horizon 4. Geser untuk memutarnya.",
-          car_loading: "Memuat model 3D…",
-          car_alt: "Model 3D Ford Mustang GT 2015",
-          car_credit_a: "Model 3D:", car_credit_b: "karya funassets di Sketchfab, berlisensi",
-          car_tm: "Ford dan Mustang adalah merek dagang Ford Motor Company. Ini tampilan penggemar.",
           contact_h: "Mari bekerja sama",
           contact_p: "Saya senang berdiskusi tentang riset, teknologi kesehatan, dan perangkat lunak. Cara tercepat menghubungi saya adalah lewat GitHub.",
           theme_to_dark: "Ganti ke tema gelap", theme_to_light: "Ganti ke tema terang"
@@ -604,39 +575,6 @@
 
       setLang(lang);
 
-      // Winning car: show the section only if the model file is there,
-      // and load the 3D viewer only when the section comes near the screen.
-      var MODEL = 'assets/models/mustang-gt-2015.glb';
-      var carSection = document.getElementById('car');
-      function loadCar() {
-        var s = document.createElement('script');
-        s.type = 'module';
-        s.src = 'assets/vendor/model-viewer-4.4.0.min.js';
-        document.head.appendChild(s);
-        var mv = document.createElement('model-viewer');
-        mv.setAttribute('src', MODEL);
-        mv.setAttribute('alt', t[lang].car_alt);
-        mv.setAttribute('camera-controls', '');
-        mv.setAttribute('touch-action', 'pan-y');
-        mv.setAttribute('shadow-intensity', '1');
-        mv.setAttribute('camera-orbit', '35deg 75deg auto');
-        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) mv.setAttribute('auto-rotate', '');
-        mv.addEventListener('load', function () {
-          var l = document.querySelector('#car-stage .loading');
-          if (l) l.remove();
-        });
-        mv.addEventListener('error', function () { carSection.hidden = true; });
-        document.getElementById('car-stage').appendChild(mv);
-      }
-      fetch(MODEL, { method: 'HEAD' }).then(function (r) {
-        if (!r.ok) return;
-        carSection.hidden = false;
-        if (!('IntersectionObserver' in window)) { loadCar(); return; }
-        var io = new IntersectionObserver(function (entries) {
-          if (entries.some(function (e) { return e.isIntersecting; })) { io.disconnect(); loadCar(); }
-        }, { rootMargin: '300px' });
-        io.observe(carSection);
-      }).catch(function () {});
 
     })();
   </script>
