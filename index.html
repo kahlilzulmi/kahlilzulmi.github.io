@@ -138,12 +138,14 @@
     /* ---------- Hero ---------- */
     .hero { padding: clamp(3rem, 9vw, 6.5rem) 0 2.5rem; }
     .hero h1 {
-      font-size: clamp(2.6rem, 7.4vw, 5.25rem);
-      line-height: 1.02;
+      /* The full name stays on one line: the size follows the screen width,
+         and a small script shrinks it further if a font is wider than planned. */
+      font-size: clamp(1.25rem, calc((100vw - 2.5rem) / 11), 5.25rem);
+      line-height: 1.05;
       font-weight: 800;
       letter-spacing: -0.035em;
       margin: 0;
-      max-width: 14ch;
+      white-space: nowrap;
     }
     .hero .role { font-size: clamp(1.15rem, 2.4vw, 1.4rem); color: var(--muted); margin: 1.25rem 0 0; max-width: 44ch; }
     .trace { display: block; width: 100%; height: auto; margin: 2.25rem 0 0.5rem; overflow: visible; }
@@ -229,10 +231,9 @@
     footer .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-content: space-between; }
     footer p { margin: 0; }
 
-    .car-race { position: fixed; bottom: 5%; left: -120px; font-size: 4rem; z-index: 999; pointer-events: none; transition: left 2.5s cubic-bezier(0.4, 0, 0.2, 1); }
 
     @media print {
-      .bar, .actions, .trace, footer .egg { display: none; }
+      .bar, .actions, .trace { display: none; }
       section { break-inside: avoid; }
     }
   </style>
@@ -404,8 +405,8 @@
           </div>
           <div>
             <dt data-i18n="sk5_t">Creative and personal</dt>
-            <dd><span data-i18n="sk5_d">Amateur music production: vocal recording, original tracks, and comping. Away from the screen, endurance running, and sim racing on virtual circuits.</span>
-              <ul class="tags"><li>LMMS</li><li>Audacity</li><li data-i18n="tag_run">Running</li><li data-i18n="tag_sim">Sim racing</li></ul></dd>
+            <dd><span data-i18n="sk5_d">Amateur music production: vocal recording, original tracks, and comping. Outside academics, I run and train calisthenics. On screen, I race in driving games.</span>
+              <ul class="tags"><li>LMMS</li><li>Audacity</li><li data-i18n="tag_run">Running</li><li data-i18n="tag_cal">Calisthenics</li><li data-i18n="tag_sim">Sim racing</li></ul></dd>
           </div>
         </dl>
       </div>
@@ -427,7 +428,6 @@
   <footer>
     <div class="wrap">
       <p>© 2026 Kahlil Gibran Al Zulmi</p>
-      <p class="egg" data-i18n="egg">On a keyboard, type "race".</p>
     </div>
   </footer>
 
@@ -483,11 +483,10 @@
           sk4_t: "Working with people and AI",
           sk4_d: "I translate between technical and non-technical people: researchers, advisors and developers. I use AI assistants such as Claude, Perplexity and Google AI to speed up coding and literature work, and I check their output.",
           sk5_t: "Creative and personal",
-          sk5_d: "Amateur music production: vocal recording, original tracks, and comping. Away from the screen, endurance running, and sim racing on virtual circuits.",
-          tag_extract: "Data extraction", tag_wire: "Wireframing", tag_pair: "AI pair programming", tag_team: "Team coordination", tag_prompt: "Prompt engineering", tag_run: "Running", tag_sim: "Sim racing",
+          sk5_d: "Amateur music production: vocal recording, original tracks, and comping. Outside academics, I run and train calisthenics. On screen, I race in driving games.",
+          tag_extract: "Data extraction", tag_wire: "Wireframing", tag_pair: "AI pair programming", tag_team: "Team coordination", tag_prompt: "Prompt engineering", tag_run: "Running", tag_cal: "Calisthenics", tag_sim: "Sim racing",
           contact_h: "Let's work together",
           contact_p: "I am happy to talk about research, health technology, and software. The fastest way to reach me is GitHub.",
-          egg: "On a keyboard, type \"race\".",
           theme_to_dark: "Switch to dark theme", theme_to_light: "Switch to light theme"
         },
         id: {
@@ -537,11 +536,10 @@
           sk4_t: "Bekerja dengan manusia dan AI",
           sk4_d: "Saya menjembatani orang teknis dan nonteknis: peneliti, dosen pembimbing, dan pengembang. Saya memakai asisten AI seperti Claude, Perplexity, dan Google AI untuk mempercepat penulisan kode dan kajian literatur, lalu saya memeriksa hasilnya.",
           sk5_t: "Kreatif dan personal",
-          sk5_d: "Produksi musik amatir: perekaman vokal, lagu orisinal, dan comping. Di luar layar: lari jarak jauh dan balap simulasi di sirkuit virtual.",
-          tag_extract: "Ekstraksi data", tag_wire: "Wireframe", tag_pair: "Pemrograman berpasangan dengan AI", tag_team: "Koordinasi tim", tag_prompt: "Rekayasa prompt", tag_run: "Lari", tag_sim: "Balap simulasi",
+          sk5_d: "Produksi musik amatir: perekaman vokal, lagu orisinal, dan comping. Di luar kegiatan akademik, saya berlari dan berlatih kalistenik. Di layar, saya balapan di gim mobil.",
+          tag_extract: "Ekstraksi data", tag_wire: "Wireframe", tag_pair: "Pemrograman berpasangan dengan AI", tag_team: "Koordinasi tim", tag_prompt: "Rekayasa prompt", tag_run: "Lari", tag_cal: "Kalistenik", tag_sim: "Balap simulasi",
           contact_h: "Mari bekerja sama",
           contact_p: "Saya senang berdiskusi tentang riset, teknologi kesehatan, dan perangkat lunak. Cara tercepat menghubungi saya adalah lewat GitHub.",
-          egg: "Di papan ketik, ketik \"race\".",
           theme_to_dark: "Ganti ke tema gelap", theme_to_light: "Ganti ke tema terang"
         }
       };
@@ -579,28 +577,21 @@
 
       setLang(lang);
 
-      // Easter egg kept from the old site: type "race".
-      var typed = '';
-      window.addEventListener('keydown', function (e) {
-        if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
-        if (!e.key || e.key.length !== 1) return;
-        typed = (typed + e.key.toLowerCase()).slice(-4);
-        if (typed === 'race') {
-          typed = '';
-          var car = document.createElement('div');
-          car.textContent = '🏎️💨';
-          car.className = 'car-race';
-          car.setAttribute('aria-hidden', 'true');
-          document.body.appendChild(car);
-          if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            car.style.left = '45vw';
-          } else {
-            void car.offsetWidth;
-            car.style.left = '110vw';
-          }
-          setTimeout(function () { car.remove(); }, 3000);
+      // Keep the full name on one line on every screen width.
+      var nameEl = document.querySelector('.hero h1');
+      function fitName() {
+        nameEl.style.fontSize = '';
+        for (var i = 0; i < 5 && nameEl.scrollWidth > nameEl.clientWidth; i++) {
+          var size = parseFloat(getComputedStyle(nameEl).fontSize);
+          nameEl.style.fontSize = (size * nameEl.clientWidth / nameEl.scrollWidth * 0.98) + 'px';
         }
-      });
+      }
+      fitName();
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitName);
+      var fitTimer;
+      window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitName, 100); });
+
+
     })();
   </script>
 </body>
